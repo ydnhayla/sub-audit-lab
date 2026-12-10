@@ -262,7 +262,7 @@
         '<span>기준 5%</span></div>' +
         '<div class="ratio-track"><i class="' + (g === 'ok' ? '' : 'is-' + g) + '" style="width:' +
           Math.max(1, Math.min(100, pctv)) + '%"></i><span class="ratio-mark" style="left:5%"><span>5%</span></span></div>' +
-        '<p class="meter__hint">월 소득 ' + won(state.income) + ' 기준입니다. 5% 이하면 무리 없는 수준, 10%를 넘으면 정리가 필요한 수준으로 봅니다.</p>' +
+        '<p class="meter__hint">월 소득 ' + won(state.income) + ' 기준입니다. 이 도구는 5% 이하를 안정, 10% 초과를 정리가 필요한 수준으로 봅니다.</p>' +
       '</div>';
     } else {
       html += '<p class="res-sub" style="margin-top:12px">월 소득을 넣으면 소득 대비 비중까지 진단합니다. <button class="btn btn-ghost btn-sm" type="button" data-act="focus-income">소득 넣기</button></p>';

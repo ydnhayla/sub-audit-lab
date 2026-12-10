@@ -393,7 +393,7 @@
       out.push({
         id: 'ratio-risk', level: 'risk',
         title: '월 소득의 ' + pct(r.ratio) + '%를 고정비로 먼저 내고 있습니다',
-        body: '구독·고정비는 월 소득의 5% 안쪽이 무리 없는 수준으로 봅니다. 지금은 월 ' +
+        body: '이 도구는 구독·고정비가 월 소득의 5% 이내면 안정 구간으로 봅니다. 지금은 월 ' +
           won(r.totalMonthly) + '이고, 5%까지 줄이려면 월 ' +
           won(Math.max(0, r.totalMonthly * (1 - RULES.ratioWatch / r.ratio))) + '을 덜어내야 합니다.'
       });
