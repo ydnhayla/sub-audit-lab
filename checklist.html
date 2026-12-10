@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>if (location.search.indexOf('errcheck=1') > -1) { window.__errs = []; window.addEventListener('error', function (e) { window.__errs.push(String(e.message)); }); window.addEventListener('unhandledrejection', function (e) { window.__errs.push(String(e.reason)); }); }</script>
+<title>월 1회 구독 점검 체크리스트 | 고정비·구독 누수 진단소</title>
+<meta name="description" content="카드 명세서 확인부터 해지·요금제 조정·절약 계좌 이체까지, 한 달에 한 번 10분이면 끝나는 구독 점검 13단계 체크리스트. 확인 표시는 이 브라우저에만 저장됩니다.">
+<link rel="canonical" href="https://ydnhayla.github.io/sub-audit-lab/checklist.html">
+<meta name="theme-color" content="#a83f2c">
+<meta name="robots" content="index,follow">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="assets/css/style.css?v=1">
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<header class="site-header">
+  <div class="wrap header-in">
+    <a class="logo" href="index.html" aria-label="고정비·구독 누수 진단소 홈">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="26" height="26" role="img" aria-hidden="true">
+          <rect x="1" y="1" width="30" height="30" rx="8" fill="#a83f2c"/>
+          <rect x="6" y="6" width="13" height="19" rx="2" fill="none" stroke="#f6e7c8" stroke-width="1.5"/>
+          <path d="M9 11h7M9 15h7M9 19h4" stroke="#f6e7c8" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="21.5" cy="20.5" r="5" fill="none" stroke="#c1913a" stroke-width="2.2"/>
+          <path d="M25 24l4 4" stroke="#c1913a" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span>고정비·구독 누수 진단소</span>
+    </a>
+    <nav class="nav" aria-label="주요 메뉴">
+      <a href="index.html">진단기</a>
+      <a href="guide.html">계산 기준</a>
+      <a href="checklist.html" aria-current="page">점검 체크리스트</a>
+      <a href="about.html">소개</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap page-head">
+    <p class="eyebrow"><span class="diamond" aria-hidden="true"></span>Monthly check · 10분</p>
+    <h1>한 달에 한 번, 이 순서로</h1>
+    <p>명세서를 펼치고 정기결제를 확인하는 데 걸리는 시간은 10분 남짓입니다. 확인 표시는 이 브라우저에만 저장되고, 언제든 지울 수 있습니다.</p>
+  </div>
+
+  <div class="wrap prose" style="max-width:900px;padding-bottom:8px">
+    <div class="cl-head">
+      <span class="cl-count" id="cl-count">0 / 13</span>
+      <div class="cl-progress" role="progressbar" aria-labelledby="cl-count" aria-valuemin="0" aria-valuemax="13" aria-valuenow="0" id="cl-bar"><span></span></div>
+      <button class="btn btn-ghost btn-sm" type="button" id="cl-reset">표시 지우기</button>
+    </div>
+    <p class="foot-note" style="margin-top:0">체크는 자동 저장됩니다. 새로고침해도 남아 있습니다.</p>
+  </div>
+
+  <div class="wrap prose" style="max-width:900px" id="cl-list">
+    <div class="cl-group">
+      <h2>1. 이번 달 결제 확인</h2>
+      <p class="cl-when">매달 1~5일</p>
+      <div class="cl-item"><input type="checkbox" id="c1"><label for="c1"><span>카드·체크카드·통장 명세서에서 같은 이름이 매달 찍히는 줄을 모두 표시했다</span><span class="cl-desc">종이 명세서보다 앱의 '정기결제' 또는 검색 기능이 빠릅니다.</span></label></div>
+      <div class="cl-item"><input type="checkbox" id="c2"><label for="c2"><span>앱스토어·구글플레이 구독 목록을 확인했다</span><span class="cl-desc">앱 안에서 결제한 구독은 카드 명세서에 앱스토어 이름으로 찍혀 서비스명이 보이지 않습니다.</span></label></div>
+      <div class="cl-item"><input type="checkbox" id="c3"><label for="c3"><span>통신 요금제의 부가서비스(컬러링·콘텐츠 팩 등)를 확인했다</span><span class="cl-desc">요금제보다 부가서비스에서 새는 경우가 많습니다.</span></label></div>
+      <div class="cl-item"><input type="checkbox" id="c4"><label for="c4"><span>금액이 지난달과 달라진 항목을 표시했다</span><span class="cl-desc">요금 인상은 조용히 반영됩니다. 오른 항목은 요금제를 다시 보세요.</span></label></div>
+    </div>
+
+    <div class="cl-group">
+      <h2>2. 새는 곳 정리</h2>
+      <p class="cl-when">확인한 날 바로</p>
+      <div class="cl-item"><input type="checkbox" id="c5"><label for="c5"><span>3개월 넘게 열지 않은 구독을 표시했다</span><span class="cl-desc"><a href="index.html">진단기</a>에서 '안 씀'으로 표시하면 새는 돈이 계산됩니다.</span></label></div>
+      <div class="cl-item"><input type="checkbox" id="c6"><label for="c6"><span>그중 1개 이상을 실제로 해지했다</span><span class="cl-desc">해지 링크는 <a href="https://ydnhayla.github.io/cancel-guide/" rel="noopener">해지바로</a>에서 서비스별 공식 페이지로 갈 수 있습니다.</span></label></div>
+      <div class="cl-item"><input type="checkbox" id="c7"><label for="c7"><span>같은 목적의 구독(OTT·음악·AI·책)은 하나만 남겼다</span><span class="cl-desc">남길 서비스를 먼저 정하고, 나머지는 결제일 전에 해지하세요.</span></label></div>
+      <div class="cl-item"><input type="checkbox" id="c8"><label for="c8"><span>가족 공유·광고형·연간 결제로 더 싸게 쓸 수 있는지 확인했다</span><span class="cl-desc">연간 결제는 1년 내내 쓸 것이 확실할 때만 유리합니다.</span></label></div>
+      <div class="cl-item"><input type="checkbox" id="c9"><label for="c9"><span>해지한 구독의 다음 결제일 전인지 확인했다</span><span class="cl-desc">결제일 이후에 해지하면 한 달치가 더 나갈 수 있습니다.</span></label></div>
+    </div>
+
+    <div class="cl-group">
+      <h2>3. 남은 것 점검</h2>
+      <p class="cl-when">분기마다 한 번 더</p>
+      <div class="cl-item"><input type="checkbox" id="c10"><label for="c10"><span>멤버십 혜택을 실제로 얼마나 썼는지 계산했다</span><span class="cl-desc">배달 멤버십은 한 달 배달 횟수 × 할인액이 회비를 넘는지 보면 됩니다.</span></label></div>
+      <div class="cl-item"><input type="checkbox" id="c11"><label for="c11"><span>보험은 해지 대신 중복 특약·보장 공백을 확인했다</span><span class="cl-desc">보험을 끊으면 보장이 사라집니다. 판단은 설계사·전문가와 함께 하세요.</span></label></div>
+      <div class="cl-item"><input type="checkbox" id="c12"><label for="c12"><span>무료 체험의 종료일을 달력에 등록했다</span><span class="cl-desc">날짜 관리가 번거로우면 <a href="https://ydnhayla.github.io/dday-keeper/" rel="noopener">만료일 지킴이</a>에 넣어 두세요.</span></label></div>
+      <div class="cl-item"><input type="checkbox" id="c13"><label for="c13"><span>아낀 금액을 절약 계좌로 옮기고, 3개월 뒤 재진단을 예약했다</span><span class="cl-desc">줄인 만큼 쓰면 남는 것이 없습니다. 자동이체가 가장 확실합니다.</span></label></div>
+    </div>
+
+    <div class="box gold" style="margin-top:22px">
+      <b>다음에 할 일</b> 점검을 마쳤으면 <a href="index.html">진단기</a>에 바뀐 금액을 반영해 다시 계산해 보세요. 해지한 항목은 목록에서 지우고, 남은 항목의 사용 빈도를 다시 표시하면 5년 절약액이 갱신됩니다.
+    </div>
+
+    <p><a class="backlink" href="index.html">← 진단기로 돌아가기</a></p>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-in">
+    <div>
+      <a class="logo" href="index.html"><span class="mark" aria-hidden="true">구</span><span>고정비·구독 누수 진단소</span></a>
+      <p class="footer-note">확인 표시만 브라우저에 저장 · 서버 전송·추적·광고 없음</p>
+    </div>
+    <div class="footer-links">
+      <a href="index.html">진단기</a>
+      <a href="guide.html">계산 기준</a>
+      <a href="checklist.html">점검 체크리스트</a>
+      <a href="about.html">소개</a>
+      <a href="privacy.html">개인정보처리방침</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  var KEY = 'sal.checklist.v1';
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('#cl-list input[type="checkbox"]'));
+  var countEl = document.getElementById('cl-count');
+  var barEl = document.getElementById('cl-bar');
+  var resetEl = document.getElementById('cl-reset');
+  var fill = barEl ? barEl.querySelector('span') : null;
+
+  function render() {
+    var n = 0;
+    boxes.forEach(function (b) { if (b.checked) n++; });
+    if (countEl) countEl.textContent = n + ' / ' + boxes.length;
+    if (fill) fill.style.width = (boxes.length ? (n / boxes.length * 100) : 0) + '%';
+    if (barEl) {
+      barEl.setAttribute('aria-valuenow', String(n));
+      barEl.setAttribute('aria-valuemax', String(boxes.length));
+      barEl.setAttribute('aria-valuetext', boxes.length + '개 중 ' + n + '개 확인');
+    }
+  }
+  function save() {
+    try {
+      var ids = boxes.filter(function (b) { return b.checked; }).map(function (b) { return b.id; });
+      localStorage.setItem(KEY, JSON.stringify(ids));
+    } catch (e) { /* 저장이 막히면 표시만 합니다. */ }
+  }
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return;
+      var ids = JSON.parse(raw);
+      if (!Array.isArray(ids)) return;
+      boxes.forEach(function (b) { if (ids.indexOf(b.id) > -1) b.checked = true; });
+    } catch (e) { /* 무시 */ }
+  }
+
+  boxes.forEach(function (b) {
+    b.addEventListener('change', function () { render(); save(); });
+  });
+  if (resetEl) {
+    resetEl.addEventListener('click', function () {
+      boxes.forEach(function (b) { b.checked = false; });
+      try { localStorage.removeItem(KEY); } catch (e) {}
+      render();
+    });
+  }
+  load();
+  render();
+})();
+</script>
+</body>
+</html>

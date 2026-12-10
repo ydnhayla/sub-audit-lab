@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>if (location.search.indexOf('errcheck=1') > -1) { window.__errs = []; window.addEventListener('error', function (e) { window.__errs.push(String(e.message)); }); window.addEventListener('unhandledrejection', function (e) { window.__errs.push(String(e.reason)); }); }</script>
+<title>소개 | 고정비·구독 누수 진단소</title>
+<meta name="description" content="고정비·구독 누수 진단소를 만든 이유와 계산 범위, 지키는 원칙, 저작권·상표 고지를 안내합니다. 서버 전송·추적 스크립트·광고가 없는 무료 도구입니다.">
+<link rel="canonical" href="https://ydnhayla.github.io/sub-audit-lab/about.html">
+<meta name="theme-color" content="#a83f2c">
+<meta name="robots" content="index,follow">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="assets/css/style.css?v=1">
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<header class="site-header">
+  <div class="wrap header-in">
+    <a class="logo" href="index.html" aria-label="고정비·구독 누수 진단소 홈">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="26" height="26" role="img" aria-hidden="true">
+          <rect x="1" y="1" width="30" height="30" rx="8" fill="#a83f2c"/>
+          <rect x="6" y="6" width="13" height="19" rx="2" fill="none" stroke="#f6e7c8" stroke-width="1.5"/>
+          <path d="M9 11h7M9 15h7M9 19h4" stroke="#f6e7c8" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="21.5" cy="20.5" r="5" fill="none" stroke="#c1913a" stroke-width="2.2"/>
+          <path d="M25 24l4 4" stroke="#c1913a" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span>고정비·구독 누수 진단소</span>
+    </a>
+    <nav class="nav" aria-label="주요 메뉴">
+      <a href="index.html">진단기</a>
+      <a href="guide.html">계산 기준</a>
+      <a href="checklist.html">점검 체크리스트</a>
+      <a href="about.html" aria-current="page">소개</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap page-head">
+    <p class="eyebrow"><span class="diamond" aria-hidden="true"></span>About</p>
+    <h1>작아서 안 보이는 돈</h1>
+    <p>월 1만원짜리 구독은 부담이 아니라고 느껴집니다. 그런데 다섯 개가 되면 5만원이고, 5년이면 300만원입니다. 이 도구는 그렇게 조용히 나가는 돈을 한 화면에 모아 보여주려고 만들었습니다.</p>
+  </div>
+
+  <div class="wrap prose" style="max-width:860px">
+    <h2>무엇을 계산하나요</h2>
+    <ul>
+      <li>구독·고정비 항목의 월 환산과 월·연·5년 합계</li>
+      <li>월 소득 대비 고정비 비중과 구간 판정</li>
+      <li>사용 빈도로 추정한 '새는 돈'과 그 연간·5년 합계</li>
+      <li>같은 목적의 구독이 겹치는지(OTT·음악·AI·책·멤버십·소프트웨어·운동)</li>
+      <li>해지 후보를 정리했을 때 줄어드는 금액과 정리 후 비중·지수</li>
+      <li>결과를 텍스트로 복사, 1080×1350 공유 카드 PNG 저장, 인쇄·PDF</li>
+    </ul>
+    <p>계산 방식과 한계는 <a href="guide.html">계산 기준</a>에 산식과 예시까지 적어 두었습니다.</p>
+
+    <h2>지키는 원칙</h2>
+    <ul>
+      <li><b>서버로 보내지 않습니다.</b> 소득과 구독 목록은 브라우저 안에서만 계산되고 어디에도 전송되지 않습니다.</li>
+      <li><b>추적하지 않습니다.</b> 분석 도구, 광고 스크립트, 쿠키, 외부 폰트·라이브러리를 넣지 않았습니다. 페이지는 정적 파일로만 이루어져 있습니다.</li>
+      <li><b>직접 만들었습니다.</b> 문구·디자인·계산 코드·이미지는 모두 직접 작성했고 외부 라이브러리를 쓰지 않았습니다. 한지와 단청의 색을 빌린 것은 한국적인 정서를 담기 위해서입니다.</li>
+      <li><b>계산기라고 밝힙니다.</b> 요금은 사용자가 적은 값이고, 빠른 추가의 금액은 예시입니다. 해지·보험 결정을 대신하지 않으며 재무 자문이 아닙니다.</li>
+    </ul>
+
+    <h2>요금 예시에 대해</h2>
+    <p>빠른 추가에 들어 있는 서비스 이름과 금액은 편의를 위한 출발점입니다. 요금제와 가격은 서비스마다, 시기마다 다르고, 이 사이트는 그것을 조회하거나 확인하지 않습니다. 추가한 뒤 카드 명세서의 실제 결제액으로 고쳐 주세요. 서비스 이름과 상표는 각 권리자의 것이며, 이 사이트는 어느 서비스와도 제휴·후원 관계가 없습니다.</p>
+
+    <h2>만든 사람</h2>
+    <p>리차드(이용동)가 회사와 집에서 반복되는 계산을 줄이려고 만든 무료 도구 중 아홉 번째입니다. 같은 방식으로 만든 도구가 더 있습니다 — <a href="https://ydnhayla.github.io/paycheck-lab/">월급계산소</a>, <a href="https://ydnhayla.github.io/cancel-guide/">해지바로</a>, <a href="https://ydnhayla.github.io/polite-no/">거절의 품격</a>, <a href="https://ydnhayla.github.io/pw-studio/">비밀번호 스튜디오</a>, <a href="https://ydnhayla.github.io/naming-rule/">파일명 규칙소</a>, <a href="https://ydnhayla.github.io/dday-keeper/">만료일 지킴이</a>, <a href="https://ydnhayla.github.io/exit-benefit-lab/">퇴직·실업급여 계산소</a>, <a href="https://ydnhayla.github.io/year-end-tax-lab/">연말정산 미리계산소</a>.</p>
+
+    <h2>문의와 오류 제보</h2>
+    <p>계산이 이상하거나 문구가 틀린 곳이 있으면 <a href="https://github.com/ydnhayla/sub-audit-lab/issues" rel="noopener">GitHub 저장소의 이슈</a>로 알려 주세요. 이슈는 공개되므로 소득·구독 내역 같은 개인정보는 적지 마세요.</p>
+
+    <div class="box warn">
+      <b>다시 한 번.</b> 이 사이트는 재무·법률·보험 자문이 아닙니다. 해지에는 약정·환불 조건이, 보험 해지에는 보장 공백이 따릅니다. 실제 결정은 각 서비스의 약관과 전문가 안내를 확인한 뒤 하세요.
+    </div>
+
+    <p><a class="backlink" href="index.html">← 진단기로 돌아가기</a></p>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-in">
+    <div>
+      <a class="logo" href="index.html"><span class="mark" aria-hidden="true">구</span><span>고정비·구독 누수 진단소</span></a>
+      <p class="footer-note">요금 예시 · 참고용 계산 · 서버 전송·추적·광고 없음</p>
+    </div>
+    <div class="footer-links">
+      <a href="index.html">진단기</a>
+      <a href="guide.html">계산 기준</a>
+      <a href="checklist.html">점검 체크리스트</a>
+      <a href="about.html">소개</a>
+      <a href="privacy.html">개인정보처리방침</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

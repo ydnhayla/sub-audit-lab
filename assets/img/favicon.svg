@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="고정비·구독 누수 진단소">
+  <rect width="64" height="64" rx="14" fill="#a83f2c"/>
+  <rect x="7" y="7" width="50" height="50" rx="8" fill="none" stroke="#f6e7c8" stroke-width="2.6"/>
+  <rect x="18" y="16" width="20" height="30" rx="3" fill="none" stroke="#f6e7c8" stroke-width="2.6"/>
+  <path d="M23 24h10M23 30h10M23 36h6" stroke="#f6e7c8" stroke-width="2.6" stroke-linecap="round"/>
+  <circle cx="43" cy="40" r="8" fill="none" stroke="#c1913a" stroke-width="3.4"/>
+  <path d="M49 46l7 7" stroke="#c1913a" stroke-width="3.8" stroke-linecap="round"/>
+</svg>

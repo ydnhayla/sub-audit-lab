@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>if (location.search.indexOf('errcheck=1') > -1) { window.__errs = []; window.addEventListener('error', function (e) { window.__errs.push(String(e.message)); }); window.addEventListener('unhandledrejection', function (e) { window.__errs.push(String(e.reason)); }); }</script>
+<title>고정비·구독 누수 진단소 | 새는 구독료 3분 진단 — Sub Audit Lab</title>
+<meta name="description" content="OTT·AI 구독·통신비·멤버십·보험을 한 번에 넣고 월·연·5년 고정비와 소득 대비 비중, 안 쓰는 구독의 새는 돈, 해지하면 남는 금액을 계산합니다. 회원가입·광고 없이 무료, 입력값은 서버로 전송되지 않습니다.">
+<link rel="canonical" href="https://ydnhayla.github.io/sub-audit-lab/">
+<meta name="theme-color" content="#a83f2c">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="고정비·구독 누수 진단소">
+<meta property="og:title" content="고정비·구독 누수 진단소 — 새는 구독료 3분 진단">
+<meta property="og:description" content="구독과 고정비를 넣으면 월·연·5년 합계, 소득 대비 비중, 안 쓰는 돈, 해지 후 남는 금액을 한 화면에서. 모든 계산은 브라우저 안에서만.">
+<meta property="og:url" content="https://ydnhayla.github.io/sub-audit-lab/">
+<meta property="og:image" content="https://ydnhayla.github.io/sub-audit-lab/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="assets/css/style.css?v=1">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://ydnhayla.github.io/sub-audit-lab/#app",
+      "name": "고정비·구독 누수 진단소",
+      "alternateName": "Sub Audit Lab",
+      "url": "https://ydnhayla.github.io/sub-audit-lab/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "ko",
+      "description": "구독·고정비를 월 단위로 환산해 소득 대비 비중, 안 쓰는 돈, 같은 목적 중복을 진단하고 해지 시뮬레이션으로 연간·5년 절약액을 계산하는 무료 도구.",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+      "featureList": ["구독·고정비 월 입력과 빠른 추가", "월·연·5년 합계", "소득 대비 비중 진단", "안 쓰는 구독의 새는 돈 계산", "같은 목적 중복 진단", "해지 시뮬레이터", "결과 복사·공유 카드 PNG·인쇄"]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://ydnhayla.github.io/sub-audit-lab/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "구독 누수 진단은 무엇을 보나요?",
+          "acceptedAnswer": { "@type": "Answer", "text": "구독과 고정비를 월 단위로 환산해 ① 월·연·5년 합계, ② 월 소득 대비 비중, ③ 안 쓰는 구독의 '새는 돈', ④ 같은 목적의 구독이 겹치는지, ⑤ 해지하면 1년·5년에 얼마가 남는지를 계산합니다. 결제 내역을 자동으로 불러오지는 않으므로 카드 명세서를 보며 직접 넣습니다." }
+        },
+        {
+          "@type": "Question",
+          "name": "월 소득을 꼭 넣어야 하나요?",
+          "acceptedAnswer": { "@type": "Answer", "text": "넣지 않아도 월·연·5년 합계와 새는 돈은 계산됩니다. 소득을 넣으면 '고정비가 소득의 몇 %인지'까지 진단하고, 누수 지수에 비중이 반영됩니다. 소득은 세후 기준으로 넣는 것이 체감에 가깝습니다." }
+        },
+        {
+          "@type": "Question",
+          "name": "요금이 실제 결제액과 다른데요?",
+          "acceptedAnswer": { "@type": "Answer", "text": "빠른 추가의 금액은 시작점으로 쓰는 예시값입니다. 서비스마다 요금제가 다르고 가격이 오르기 때문에, 추가한 뒤 카드 명세서나 앱의 결제 내역에 찍힌 실제 금액으로 고쳐 주세요. 이 도구는 그 값을 저장하거나 검증하지 않습니다." }
+        },
+        {
+          "@type": "Question",
+          "name": "누수 지수는 어떻게 계산하나요?",
+          "acceptedAnswer": { "@type": "Answer", "text": "네 가지를 점수화해 100점 만점으로 합칩니다. 소득 대비 비중 40점(10%에서 만점), 안 쓰는 돈의 비중 35점(전체의 30%에서 만점), 같은 목적 중복 15점(3묶음에서 만점), 구독 건수 10점(12건에서 만점)입니다. 30점 미만은 안정, 30~54점은 주의, 55점 이상은 위험으로 봅니다." }
+        },
+        {
+          "@type": "Question",
+          "name": "5년 합계는 왜 보여주나요?",
+          "acceptedAnswer": { "@type": "Answer", "text": "월 1만원은 작아 보이지만 5년이면 60만원입니다. 구독은 매달 자동으로 나가기 때문에, 지금 구조를 유지할 때 드는 총액을 5년 단위로 보면 정리의 크기가 체감됩니다. 물가나 요금 인상은 반영하지 않은 단순 합계입니다." }
+        },
+        {
+          "@type": "Question",
+          "name": "보험도 해지하라고 하나요?",
+          "acceptedAnswer": { "@type": "Answer", "text": "아닙니다. 보험은 여러 개가 정상이고, 해지하면 보장이 끊깁니다. 이 도구는 보험을 같은 목적 중복 계산에서 빼 두었고, 보험료는 고정비 합계에만 포함합니다. 보험은 해지보다 중복 특약과 보장 공백을 설계사와 확인하는 쪽이 맞습니다." }
+        },
+        {
+          "@type": "Question",
+          "name": "입력한 정보는 어디에 저장되나요?",
+          "acceptedAnswer": { "@type": "Answer", "text": "이 브라우저의 저장 공간(localStorage)에만 저장되고 서버로 전송되지 않습니다. 광고·추적 스크립트도 넣지 않았습니다. 결과 화면의 초기화나 '모두 지우기'로 언제든 삭제할 수 있고, 시크릿 모드에서는 창을 닫으면 사라집니다." }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<header class="site-header">
+  <div class="wrap header-in">
+    <a class="logo" href="index.html" aria-label="고정비·구독 누수 진단소 홈">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="26" height="26" role="img" aria-hidden="true">
+          <rect x="1" y="1" width="30" height="30" rx="8" fill="#a83f2c"/>
+          <rect x="6" y="6" width="13" height="19" rx="2" fill="none" stroke="#f6e7c8" stroke-width="1.5"/>
+          <path d="M9 11h7M9 15h7M9 19h4" stroke="#f6e7c8" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="21.5" cy="20.5" r="5" fill="none" stroke="#c1913a" stroke-width="2.2"/>
+          <path d="M25 24l4 4" stroke="#c1913a" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span>고정비·구독 누수 진단소</span>
+    </a>
+    <nav class="nav" aria-label="주요 메뉴">
+      <a href="index.html" aria-current="page">진단기</a>
+      <a href="guide.html">계산 기준</a>
+      <a href="checklist.html">점검 체크리스트</a>
+      <a href="about.html">소개</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="wrap hero">
+    <p class="eyebrow"><span class="diamond" aria-hidden="true"></span>구독·고정비 · 3분 진단</p>
+    <h1>매달 새는 <span class="accent">구독료</span>, 숫자로 보이게</h1>
+    <p class="lead">OTT·AI 구독·통신비·멤버십·보험을 한 번만 적어 두면 월·연·5년 고정비와 소득 대비 비중, 안 쓰는 구독의 새는 돈, 해지하면 남는 금액을 보여드립니다. 결제 내역을 불러오지 않고, 적은 값은 이 브라우저 안에서만 계산합니다.</p>
+    <div class="chips">
+      <span class="chip"><b>0원</b> 회원가입·결제 없음</span>
+      <span class="chip">입력값 서버 전송 없음</span>
+      <span class="chip">요금은 <b>예시</b> — 청구서 금액으로 수정</span>
+      <span class="chip">모바일에서도 한 손으로</span>
+    </div>
+    <p class="disclaimer" role="note">
+      <strong>참고용 안내</strong> 이 도구는 제가 적은 금액을 더하고 나누는 <b>계산기</b>입니다. 실제 청구서·약정·환불 조건을 확인하지 않으며, 해지 권유나 재무 자문이 아닙니다. 보험은 해지보다 보장 점검이 먼저입니다. 실제 해지 방법은 <a href="https://ydnhayla.github.io/cancel-guide/" rel="noopener">해지바로</a>에서 서비스별 공식 링크를 확인하세요.
+    </p>
+  </section>
+
+  <section class="wrap calc" id="tool" aria-label="고정비·구독 진단기">
+    <div class="calc-grid">
+      <!-- ================= 입력 ================= -->
+      <div class="stack">
+        <form class="card" id="audit-form" autocomplete="off" novalidate>
+          <h2><span class="step-no">01</span>기준 소득 <span class="eg">선택</span></h2>
+          <p class="hint">넣으면 고정비가 소득의 몇 %인지까지 진단합니다. 세후 월 소득을 넣어 주세요. 비워 두어도 합계와 새는 돈은 계산됩니다.</p>
+          <div class="field">
+            <label for="income">월 세후 소득</label>
+            <div class="unit-row">
+              <input type="text" class="money has-unit" id="income" inputmode="numeric" placeholder="예: 3,200,000" aria-describedby="income-sub">
+              <span class="unit">원</span>
+            </div>
+            <span class="sub" id="income-sub">4대보험·세금을 뺀 실수령액 기준입니다. 저장·전송되지 않고 이 화면에서만 쓰입니다.</span>
+          </div>
+
+          <h2 style="margin-top:24px"><span class="step-no">02</span>고정비·구독 항목</h2>
+          <p class="hint">카드 명세서의 정기결제 줄을 보며 한 줄씩 적으면 가장 정확합니다. 금액을 모르면 빠른 추가로 넣고 나중에 고쳐도 됩니다.</p>
+
+          <details class="quick" open>
+            <summary>자주 쓰는 구독 빠르게 추가</summary>
+            <div class="quick__body" id="preset-groups"></div>
+            <p class="foot-note">괄호 안 금액은 <b>예시</b>입니다. 실제 결제액과 다를 수 있어, 추가한 뒤 목록에서 고쳐 주세요.</p>
+          </details>
+
+          <div class="items-head">
+            <h3>내 목록</h3>
+            <span class="items-sum" id="items-sum">아직 없음</span>
+          </div>
+          <ul class="items" id="item-list"></ul>
+          <div class="items-empty" id="items-empty">
+            아직 항목이 없습니다. 위의 빠른 추가를 누르거나 아래에서 직접 추가해 보세요.
+          </div>
+
+          <details class="quick" id="add-panel" style="margin-top:12px">
+            <summary>직접 추가</summary>
+            <div class="quick__body" style="max-height:none">
+              <div class="field">
+                <label for="new-name">이름</label>
+                <input type="text" id="new-name" maxlength="40" placeholder="예: 넷플릭스, 헬스장, 정기후원">
+              </div>
+              <div class="row2">
+                <div class="field">
+                  <label for="new-amount">금액</label>
+                  <div class="unit-row">
+                    <input type="text" class="money has-unit" id="new-amount" inputmode="numeric" placeholder="0">
+                    <span class="unit">원</span>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="new-cycle">결제 주기</label>
+                  <select id="new-cycle">
+                    <option value="month">매월</option>
+                    <option value="year">매년</option>
+                  </select>
+                </div>
+              </div>
+              <div class="row2">
+                <div class="field">
+                  <label for="new-cat">분류</label>
+                  <select id="new-cat"></select>
+                </div>
+                <div class="field">
+                  <label for="new-usage">사용 빈도</label>
+                  <select id="new-usage"></select>
+                </div>
+              </div>
+              <div class="actions" style="margin-top:6px">
+                <button class="btn btn-primary" type="submit">목록에 추가</button>
+              </div>
+            </div>
+          </details>
+
+          <div class="actions">
+            <button class="btn btn-ghost" type="button" id="btn-demo">예시로 채우기</button>
+            <button class="btn btn-ghost" type="button" id="btn-clear">모두 지우기</button>
+            <button class="btn btn-ghost" type="button" id="btn-print">인쇄·PDF</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- ================= 결과 ================= -->
+      <div class="stack">
+        <div class="card result" id="result" aria-live="polite" aria-atomic="false">
+          <div class="res-head"><p class="res-label">진단 결과</p><span class="res-tag">대기 중</span></div>
+          <p class="res-big" style="font-size:26px;color:var(--ink-2)">아직 입력한 항목이 없습니다</p>
+          <p class="res-sub">왼쪽에서 구독을 고르거나 직접 추가하면 계산이 시작됩니다.</p>
+        </div>
+        <div class="card card-preview no-print">
+          <h2 style="font-size:15px;margin:0 0 4px">공유 카드 미리보기</h2>
+          <p class="hint" style="margin-bottom:0">인스타·스레드·카톡에 올릴 1080×1350 이미지입니다. 값은 모두 이 화면의 입력에서 나옵니다.</p>
+          <canvas id="card-canvas" width="1080" height="1350" aria-label="진단 결과 공유 카드 미리보기"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section" id="criteria">
+    <h2 class="sec-title">무엇을 기준으로 진단하나</h2>
+    <p class="sec-sub">기준은 단순하게 두었습니다. 숫자가 왜 이렇게 나왔는지 궁금하면 <a href="guide.html">계산 기준</a>에 산식과 예시를 모두 적어 두었습니다.</p>
+    <div class="two-col">
+      <div class="table-wrap card">
+        <table class="tbl">
+          <caption>누수 지수 (0~100, 높을수록 새는 구조)</caption>
+          <thead><tr><th scope="col">구간</th><th scope="col">판정</th><th scope="col">뜻</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">0~29</th><td>안정</td><td>비중·미사용·중복이 모두 낮음</td></tr>
+            <tr class="hl"><th scope="row">30~54</th><td>주의</td><td>한두 곳만 정리해도 목돈</td></tr>
+            <tr><th scope="row">55~100</th><td>위험</td><td>고정비가 소득을 잠식</td></tr>
+          </tbody>
+        </table>
+        <p class="foot-note">비중 40점 · 미사용 35점 · 중복 15점 · 건수 10점을 더해 100점으로 환산합니다. 소득을 넣지 않으면 비중을 빼고 나머지로 다시 나눕니다.</p>
+      </div>
+      <div class="table-wrap card">
+        <table class="tbl">
+          <caption>월 소득 대비 고정비 비중</caption>
+          <thead><tr><th scope="col">비중</th><th scope="col">판정</th><th scope="col">예 (월 소득 300만원)</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">5% 이하</th><td>안정</td><td>월 15만원 이하</td></tr>
+            <tr class="hl"><th scope="row">5~10%</th><td>주의</td><td>월 15만~30만원</td></tr>
+            <tr><th scope="row">10% 초과</th><td>위험</td><td>월 30만원 초과</td></tr>
+          </tbody>
+        </table>
+        <p class="foot-note">구독만 보는 기준입니다. 주거비·식비·교통비 같은 생활 고정비는 넣지 않으므로, 전체 고정비 비중과는 다릅니다.</p>
+      </div>
+    </div>
+    <div class="table-wrap card" style="margin-top:16px">
+      <table class="tbl">
+        <caption>사용 빈도별 '새는 돈' 계산</caption>
+        <thead><tr><th scope="col">표시</th><th scope="col">뜻</th><th scope="col" class="num">새는 돈으로 보는 비율</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">매주 씀</th><td>값을 하는 구독</td><td class="num">0%</td></tr>
+          <tr><th scope="row">가끔 씀</th><td>한 달에 몇 번</td><td class="num">20%</td></tr>
+          <tr><th scope="row">거의 안 씀</th><td>3개월에 한두 번</td><td class="num">50%</td></tr>
+          <tr class="hl"><th scope="row">안 씀</th><td>결제만 되고 있음</td><td class="num">100%</td></tr>
+        </tbody>
+      </table>
+      <p class="foot-note">'가끔 씀'과 '거의 안 씀'에 100%가 아닌 비율을 두는 이유는, 완전히 안 쓰는 것은 아니지만 그만큼 다른 선택으로 바꿀 여지가 있다고 보기 때문입니다. 판단이지 사실은 아닙니다.</p>
+    </div>
+  </section>
+
+  <section class="wrap section" id="points">
+    <h2 class="sec-title">카테고리별로 먼저 볼 곳</h2>
+    <p class="sec-sub">같은 금액이라도 새는 방식이 다릅니다. 정리할 때 순서대로 보면 됩니다.</p>
+    <div class="two-col">
+      <div class="card">
+        <h3 style="margin-top:0">OTT·영상</h3>
+        <p class="hint" style="margin-bottom:0">보고 있는 작품이 있는 곳만 남기고 나머지는 쉬어도 됩니다. 대부분의 서비스는 언제든 다시 결제할 수 있고, 재가입 혜택이 있는 곳도 있습니다. 가족 공유 요금제가 개인 요금제보다 싼 경우가 많으니 인원이 맞으면 바꿔 보세요.</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">AI·생산성</h3>
+        <p class="hint" style="margin-bottom:0">AI 구독은 한 달만 결제해 몰아 쓰고 쉬는 방식이 잘 맞습니다. 두 개 이상 쓰고 있다면 실제로 어떤 작업에 어느 쪽을 쓰는지 적어 보고, 겹치면 하나로 줄이세요. 연간 결제는 할인율과 실제 사용 개월 수를 견줘야 이득입니다.</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">통신·인터넷</h3>
+        <p class="hint" style="margin-bottom:0">요금제보다 부가서비스(컬러링·안심보험·콘텐츠 팩)가 새는 경우가 많습니다. 약정이 끝났는데 할인 없이 그대로 내고 있지는 않은지, 결합할인을 받을 수 있는 가족이 있는지 확인해 보세요. 위약금이 남아 있으면 해지보다 만기 시점을 달력에 적는 쪽이 낫습니다.</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">멤버십·보험</h3>
+        <p class="hint" style="margin-bottom:0">멤버십은 혜택을 실제로 얼마나 썼는지로 판단하세요. 배달 멤버십은 한 달 배달 횟수 × 할인액이 월 회비를 넘는지 보면 됩니다. 보험은 여러 개가 정상이고, 해지하면 보장이 끊깁니다 — 중복 특약과 보장 공백을 설계사와 확인하는 쪽이 먼저입니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section" id="how">
+    <h2 class="sec-title">정리는 이 순서로</h2>
+    <p class="sec-sub">한 번에 다 끊지 않아도 됩니다. 새는 곳부터 하나씩 줄이면 5년 뒤 차이가 큽니다.</p>
+    <ol class="steps">
+      <li><b>결제 내역을 펼칩니다</b> 카드·체크카드·통장 명세서에서 같은 이름이 매달 찍히는 줄을 표시합니다. 앱스토어·구글플레이 구독 목록도 함께 봅니다.</li>
+      <li><b>안 쓰는 것부터 끊습니다</b> 3개월 넘게 열지 않은 앱, 종료된 무료 체험이 여기에 해당합니다. 이 도구에서 '안 씀'으로 표시한 항목이 그 목록입니다.</li>
+      <li><b>겹치는 것은 하나만 남깁니다</b> OTT·음악·AI는 대개 하나면 충분합니다. 남길 서비스를 정하고 나머지는 결제일 전에 해지합니다.</li>
+      <li><b>요금제를 낮춰 봅니다</b> 광고형·가족 공유·연간 결제처럼 같은 서비스를 더 싸게 쓰는 방법이 있는지 확인합니다. 연간 결제는 실제 사용 개월 수와 견줘 결정하세요.</li>
+      <li><b>아낀 돈을 따로 모읍니다</b> 해지해서 줄어든 금액을 그대로 쓰면 남는 것이 없습니다. 자동이체로 절약 계좌에 옮기고, 3개월 뒤 이 진단을 다시 돌려 보세요.</li>
+    </ol>
+  </section>
+
+  <section class="wrap section" id="faq">
+    <h2 class="sec-title">자주 묻는 질문</h2>
+    <p class="sec-sub">계산 방식과 한계에 대해 가장 많이 받는 질문입니다.</p>
+    <div class="faq">
+      <details class="qa" open>
+        <summary>구독 누수 진단은 무엇을 보나요?</summary>
+        <div class="a"><p>구독과 고정비를 월 단위로 환산해 ① 월·연·5년 합계, ② 월 소득 대비 비중, ③ 안 쓰는 구독의 '새는 돈', ④ 같은 목적의 구독이 겹치는지, ⑤ 해지하면 1년·5년에 얼마가 남는지를 계산합니다. 결제 내역을 자동으로 불러오지는 않으므로 카드 명세서를 보며 직접 넣습니다.</p></div>
+      </details>
+      <details class="qa">
+        <summary>월 소득을 꼭 넣어야 하나요?</summary>
+        <div class="a"><p>넣지 않아도 월·연·5년 합계와 새는 돈은 계산됩니다. 소득을 넣으면 '고정비가 소득의 몇 %인지'까지 진단하고 누수 지수에 비중이 반영됩니다. 세후 실수령액 기준으로 넣는 것이 체감에 가깝습니다.</p></div>
+      </details>
+      <details class="qa">
+        <summary>요금이 실제 결제액과 다른데요?</summary>
+        <div class="a"><p>빠른 추가의 금액은 시작점으로 쓰는 <b>예시값</b>입니다. 서비스마다 요금제가 다르고 가격이 오르기 때문에, 추가한 뒤 카드 명세서나 앱의 결제 내역에 찍힌 실제 금액으로 고쳐 주세요. 이 도구는 그 값을 검증하지 않습니다.</p></div>
+      </details>
+      <details class="qa">
+        <summary>누수 지수는 어떻게 계산하나요?</summary>
+        <div class="a"><p>소득 대비 비중 40점(10%에서 만점), 안 쓰는 돈의 비중 35점(전체의 30%에서 만점), 같은 목적 중복 15점(3묶음에서 만점), 구독 건수 10점(12건에서 만점)을 더해 100점으로 환산합니다. 30점 미만 안정, 30~54점 주의, 55점 이상 위험입니다. 대표 등급은 지수 등급과 비중 등급 중 나쁜 쪽을 따릅니다.</p></div>
+      </details>
+      <details class="qa">
+        <summary>5년 합계는 왜 보여주나요?</summary>
+        <div class="a"><p>월 1만원은 작아 보이지만 5년이면 60만원입니다. 구독은 매달 자동으로 나가기 때문에, 지금 구조를 유지할 때 드는 총액을 5년 단위로 보면 정리의 크기가 체감됩니다. 물가나 요금 인상은 반영하지 않은 단순 합계입니다.</p></div>
+      </details>
+      <details class="qa">
+        <summary>보험도 해지하라고 하나요?</summary>
+        <div class="a"><p>아닙니다. 보험은 여러 개가 정상이고, 해지하면 보장이 끊깁니다. 이 도구는 보험을 같은 목적 중복 계산에서 빼 두었고 보험료는 고정비 합계에만 포함합니다. 보험은 해지보다 중복 특약과 보장 공백을 설계사와 확인하는 쪽이 맞습니다.</p></div>
+      </details>
+      <details class="qa">
+        <summary>연간 결제가 유리한가요?</summary>
+        <div class="a"><p>할인율이 크고 1년 내내 쓸 것이 확실하면 유리합니다. 다만 중간에 그만둘 가능성이 있으면 남은 기간 요금이 아까울 수 있습니다. '월 요금 × 12'와 '연 요금'을 비교하고, 실제로 몇 달 쓸지 곱해 보세요. 이 도구는 연 결제를 12로 나눠 월 단위로 보여줍니다.</p></div>
+      </details>
+      <details class="qa">
+        <summary>입력한 정보는 어디에 저장되나요?</summary>
+        <div class="a"><p>이 브라우저의 저장 공간(localStorage)에만 저장되고 서버로 전송되지 않습니다. 광고·추적 스크립트도 넣지 않았습니다. <b>모두 지우기</b>로 언제든 삭제할 수 있고, 시크릿 모드에서는 창을 닫으면 사라집니다. 자세한 내용은 <a href="privacy.html">개인정보처리방침</a>에 적어 두었습니다.</p></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="wrap section">
+    <div class="cta">
+      <div>
+        <h2>한 달에 한 번이면 충분합니다</h2>
+        <p>명세서를 펼치고, 정기결제 줄을 확인하고, 하나만 끊는 10분. 순서를 적어 둔 체크리스트로 매달 같은 자리에서 시작하세요.</p>
+      </div>
+      <a class="btn btn-primary" href="checklist.html">점검 체크리스트 열기</a>
+    </div>
+  </section>
+</main>
+
+<!-- rv-verse:start (리차드 실무 & K-헤리티지 유니버스) -->
+<section class="rv-verse">
+  <div class="rv-verse__card">
+    <p class="rv-verse__eyebrow"><i aria-hidden="true"></i><span>리차드 실무 &amp; K-헤리티지 유니버스</span></p>
+    <h2 class="rv-verse__title">같이 쓰면 좋은 실무 도구</h2>
+    <p class="rv-verse__desc">회사와 집에서 반복되는 일을 줄이려고 직접 만든 무료 도구입니다. 서버로 보내는 값 없이 브라우저 안에서만 동작하고, 광고·추적 스크립트를 넣지 않았습니다.</p>
+    <ul class="rv-verse__grid">
+      <li><a href="https://ydnhayla.github.io/paycheck-lab/" rel="noopener noreferrer" target="_blank"><strong><span>월급계산소</span></strong><span>실수령액·퇴직금·연차 계산</span></a></li>
+      <li><a href="https://ydnhayla.github.io/cancel-guide/" rel="noopener noreferrer" target="_blank"><strong><span>해지바로</span></strong><span>구독 15종 공식 해지 링크</span></a></li>
+      <li><a href="https://ydnhayla.github.io/polite-no/" rel="noopener noreferrer" target="_blank"><strong><span>거절의 품격</span></strong><span>상황별 정중한 거절 멘트</span></a></li>
+      <li><a href="https://ydnhayla.github.io/pw-studio/" rel="noopener noreferrer" target="_blank"><strong><span>비밀번호 스튜디오</span></strong><span>사이트 규칙에 맞는 비밀번호</span></a></li>
+      <li><a href="https://ydnhayla.github.io/naming-rule/" rel="noopener noreferrer" target="_blank"><strong><span>파일명 규칙소</span></strong><span>팀 표준 파일명·폴더 규칙</span></a></li>
+      <li><a href="https://ydnhayla.github.io/dday-keeper/" rel="noopener noreferrer" target="_blank"><strong><span>만료일 지킴이</span></strong><span>기프티콘·쿠폰 D-Day 관리</span></a></li>
+      <li><a href="https://ydnhayla.github.io/exit-benefit-lab/" rel="noopener noreferrer" target="_blank"><strong><span>퇴직·실업급여 계산소</span></strong><span>퇴직금·실업급여·연차수당</span></a></li>
+      <li><a href="https://ydnhayla.github.io/year-end-tax-lab/" rel="noopener noreferrer" target="_blank"><strong><span>연말정산 미리계산소</span></strong><span>환급액·공제 한도·12월 절세</span></a></li>
+      <li><a href="https://ydnhayla.github.io/sub-audit-lab/" rel="noopener noreferrer" target="_blank"><strong><span>고정비·구독 누수 진단소</span><em class="rv-verse__now">여기</em></strong><span>새는 구독료 진단·해지 절약</span></a></li>
+    </ul>
+    <p class="rv-verse__more"><span>더 보기</span><a href="https://richard-automation.blogspot.com/" rel="noopener noreferrer" target="_blank">블로그 · 업무 자동화 실전 노트</a><a href="https://yongdonglee.gumroad.com/" rel="noopener noreferrer" target="_blank">Gumroad · 프롬프트·템플릿</a><a href="https://yongdonglee.itch.io/" rel="noopener noreferrer" target="_blank">itch.io · 게임 &amp; 에셋</a></p>
+    <p class="rv-verse__note">진행 중인 프로젝트 · 새 도구는 블로그에 먼저 소개합니다.</p>
+  </div>
+</section>
+<!-- rv-verse:end -->
+
+<footer class="site-footer">
+  <div class="wrap footer-in">
+    <div>
+      <a class="logo" href="index.html"><span class="mark" aria-hidden="true">구</span><span>고정비·구독 누수 진단소</span></a>
+      <p class="footer-note"><strong>기준:</strong> 사용자가 입력한 금액을 더하고 나누는 참고용 계산기입니다. 요금 프리셋은 예시이며 실제 청구액과 다를 수 있습니다. 서비스 이름·상표는 각 권리자의 것이고, 이 사이트는 어느 서비스와도 제휴하지 않았습니다. 해지·보험 결정은 각 서비스의 약관과 전문가 안내를 따르세요.</p>
+    </div>
+    <div class="footer-links">
+      <a href="index.html">진단기</a>
+      <a href="guide.html">계산 기준</a>
+      <a href="checklist.html">점검 체크리스트</a>
+      <a href="about.html">소개</a>
+      <a href="privacy.html">개인정보처리방침</a>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/calc.js?v=1"></script>
+<script src="assets/js/app.js?v=1"></script>
+</body>
+</html>

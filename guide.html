@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>if (location.search.indexOf('errcheck=1') > -1) { window.__errs = []; window.addEventListener('error', function (e) { window.__errs.push(String(e.message)); }); window.addEventListener('unhandledrejection', function (e) { window.__errs.push(String(e.reason)); }); }</script>
+<title>계산 기준과 산식 | 고정비·구독 누수 진단소</title>
+<meta name="description" content="고정비·구독 누수 진단소가 월 환산, 소득 대비 비중, 새는 돈, 중복 구독, 누수 지수를 계산하는 방식과 예시, 그리고 이 계산이 담지 못하는 한계를 정리했습니다.">
+<link rel="canonical" href="https://ydnhayla.github.io/sub-audit-lab/guide.html">
+<meta name="theme-color" content="#a83f2c">
+<meta name="robots" content="index,follow">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="assets/css/style.css?v=1">
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<header class="site-header">
+  <div class="wrap header-in">
+    <a class="logo" href="index.html" aria-label="고정비·구독 누수 진단소 홈">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="26" height="26" role="img" aria-hidden="true">
+          <rect x="1" y="1" width="30" height="30" rx="8" fill="#a83f2c"/>
+          <rect x="6" y="6" width="13" height="19" rx="2" fill="none" stroke="#f6e7c8" stroke-width="1.5"/>
+          <path d="M9 11h7M9 15h7M9 19h4" stroke="#f6e7c8" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="21.5" cy="20.5" r="5" fill="none" stroke="#c1913a" stroke-width="2.2"/>
+          <path d="M25 24l4 4" stroke="#c1913a" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span>고정비·구독 누수 진단소</span>
+    </a>
+    <nav class="nav" aria-label="주요 메뉴">
+      <a href="index.html">진단기</a>
+      <a href="guide.html" aria-current="page">계산 기준</a>
+      <a href="checklist.html">점검 체크리스트</a>
+      <a href="about.html">소개</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap page-head">
+    <p class="eyebrow"><span class="diamond" aria-hidden="true"></span>How it works</p>
+    <h1>계산 기준과 산식</h1>
+    <p>결과 카드의 숫자가 어디서 나왔는지 궁금할 때 보는 페이지입니다. 모든 계산은 브라우저 안에서 실행되고, 적어 둔 값은 서버로 가지 않습니다.</p>
+  </div>
+
+  <div class="wrap prose" style="max-width:900px">
+    <h2>1. 이 진단이 하는 일</h2>
+    <ul>
+      <li>항목별 금액을 <b>월 단위로 환산</b>해 월·연·5년 합계를 냅니다.</li>
+      <li>월 소득을 넣으면 <b>소득 대비 고정비 비중</b>을 계산합니다.</li>
+      <li>사용 빈도를 바탕으로 <b>'새는 돈'</b>을 추정합니다.</li>
+      <li>같은 목적의 구독이 <b>겹치는지</b> 찾아냅니다.</li>
+      <li>해지 후보를 고르면 <b>1년·5년에 남는 금액</b>과 정리 후 비중을 계산합니다.</li>
+    </ul>
+
+    <h2>2. 이 진단이 하지 않는 일</h2>
+    <ul>
+      <li>카드·은행 계좌에 연결해 결제 내역을 <b>불러오지 않습니다</b>. 적은 값만 씁니다.</li>
+      <li>서비스 요금을 <b>조회하거나 검증하지 않습니다</b>. 빠른 추가의 금액은 예시값입니다.</li>
+      <li>해지를 <b>대신 신청하지 않습니다</b>. 실제 해지 링크는 <a href="https://ydnhayla.github.io/cancel-guide/">해지바로</a>에서 확인하세요.</li>
+      <li>보험·연금처럼 <b>보장이 걸린 결정을 권하지 않습니다</b>. 이 도구는 계산기이고 재무 자문이 아닙니다.</li>
+      <li>요금 인상, 물가, 이자, 약정 위약금을 <b>반영하지 않습니다</b>. 단순 합계입니다.</li>
+    </ul>
+
+    <h2>3. 계산 순서</h2>
+    <ol class="steps">
+      <li><b>월 환산</b> 매월 결제는 그대로, 매년 결제는 12로 나눕니다. (연 840,000원 → 월 70,000원)</li>
+      <li><b>합계</b> 월 합계를 구하고 12를 곱해 연, 60을 곱해 5년을 냅니다.</li>
+      <li><b>비중</b> 월 합계 ÷ 월 세후 소득. 소득이 없으면 비중은 계산하지 않습니다.</li>
+      <li><b>새는 돈</b> 항목 금액 × 사용 빈도 계수(0 · 0.2 · 0.5 · 1)를 더합니다.</li>
+      <li><b>누수 지수</b> 네 가지 점수를 가중 평균해 0~100으로 만듭니다.</li>
+      <li><b>해지 시뮬레이션</b> 해지 후보의 월 합계를 빼고, 남은 항목으로 합계·비중·지수를 다시 계산합니다.</li>
+    </ol>
+
+    <h2>4. 누수 지수 산식</h2>
+    <p>지수가 높을수록 '지금 구조가 새고 있다'는 뜻입니다. 각 항목은 만점 기준에서 100%가 되도록 자른 뒤 가중치를 곱합니다.</p>
+    <div class="table-wrap card">
+      <table class="tbl">
+        <caption>누수 지수 구성 (합계 100점)</caption>
+        <thead><tr><th scope="col">구성</th><th scope="col" class="num">가중치</th><th scope="col">만점 기준</th><th scope="col">소득을 넣지 않으면</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">소득 대비 비중</th><td class="num">40</td><td>비중 10% 이상</td><td>빼고 나머지로 다시 나눔</td></tr>
+          <tr><th scope="row">새는 돈 비중</th><td class="num">35</td><td>전체 고정비의 30% 이상</td><td>그대로 계산</td></tr>
+          <tr><th scope="row">같은 목적 중복</th><td class="num">15</td><td>겹치는 분류 3묶음 이상</td><td>그대로 계산</td></tr>
+          <tr><th scope="row">구독 건수</th><td class="num">10</td><td>12건 이상 (8건 66%, 5건 33%)</td><td>그대로 계산</td></tr>
+        </tbody>
+      </table>
+      <p class="foot-note">지수 = Σ(가중치 × 점수) ÷ Σ(가중치) × 100, 반올림. 대표 등급은 지수 등급(안정 &lt;30, 주의 30~54, 위험 ≥55)과 비중 등급(안정 ≤5%, 주의 5~10%, 위험 &gt;10%) 중 <b>나쁜 쪽</b>을 따릅니다. 둘이 다를 때 화면에 두 숫자를 함께 보여주는 이유입니다.</p>
+    </div>
+
+    <h2>5. 예시로 따라가 보기</h2>
+    <p>월 세후 소득 320만원, 구독·고정비 10건을 넣었다고 가정합니다. 금액은 모두 예시입니다.</p>
+    <div class="table-wrap card">
+      <table class="tbl">
+        <thead><tr><th scope="col">항목</th><th scope="col">분류</th><th scope="col" class="num">결제</th><th scope="col" class="num">월 환산</th><th scope="col">사용</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">넷플릭스</th><td>OTT</td><td class="num">13,500원/월</td><td class="num">13,500원</td><td>안 씀</td></tr>
+          <tr><th scope="row">티빙</th><td>OTT</td><td class="num">13,500원/월</td><td class="num">13,500원</td><td>거의 안 씀</td></tr>
+          <tr><th scope="row">왓챠</th><td>OTT</td><td class="num">12,900원/월</td><td class="num">12,900원</td><td>매주 씀</td></tr>
+          <tr><th scope="row">ChatGPT Plus</th><td>AI</td><td class="num">29,000원/월</td><td class="num">29,000원</td><td>매주 씀</td></tr>
+          <tr><th scope="row">Claude Pro</th><td>AI</td><td class="num">29,000원/월</td><td class="num">29,000원</td><td>가끔 씀</td></tr>
+          <tr><th scope="row">휴대폰 요금</th><td>통신</td><td class="num">55,000원/월</td><td class="num">55,000원</td><td>매주 씀</td></tr>
+          <tr><th scope="row">인터넷</th><td>통신</td><td class="num">22,000원/월</td><td class="num">22,000원</td><td>매주 씀</td></tr>
+          <tr><th scope="row">쿠팡 와우</th><td>멤버십</td><td class="num">7,890원/월</td><td class="num">7,890원</td><td>매주 씀</td></tr>
+          <tr><th scope="row">밀리의서재</th><td>책</td><td class="num">9,900원/월</td><td class="num">9,900원</td><td>거의 안 씀</td></tr>
+          <tr class="hl"><th scope="row">자동차보험</th><td>보험</td><td class="num">840,000원/년</td><td class="num">70,000원</td><td>매주 씀</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box gold">
+      <b>합계</b> 월 262,690원 · 연 3,152,280원 · 5년 15,761,400원<br>
+      <b>비중</b> 262,690 ÷ 3,200,000 = 8.2% (주의)<br>
+      <b>새는 돈</b> 넷플릭스 13,500 + 티빙 6,750 + Claude 5,800 + 밀리 4,950 = 월 31,000원 → 연 372,000원<br>
+      <b>중복</b> OTT 3개(월 39,900원), AI 2개(월 58,000원)<br>
+      <b>누수 지수</b> 32.8(비중) + 13.8(새는 돈) + 10.0(중복) + 6.6(건수) = 63.2 → <b>63 (위험)</b>
+    </div>
+    <p>여기서 넷플릭스와 밀리의서재를 해지 후보로 표시하면 월 23,400원이 줄어 연 280,800원, 5년 1,404,000원이 남습니다. 정리 후 고정비는 월 239,290원(소득의 7.5%), 누수 지수는 53(주의)까지 내려갑니다. 화면의 계산기에서 <b>예시로 채우기</b>를 누르면 이 조합이 그대로 들어갑니다.</p>
+
+    <h2>6. 등급별로 할 일</h2>
+    <div class="two-col">
+      <div class="box">
+        <b>안정 (지수 30 미만)</b>
+        <p style="margin:6px 0 0">지금은 크게 새는 곳이 없습니다. 새 구독을 시작할 때 무료 체험 종료일을 달력에 적는 것만으로 충분합니다.</p>
+      </div>
+      <div class="box gold">
+        <b>주의 (30~54)</b>
+        <p style="margin:6px 0 0">한두 곳만 정리해도 1년에 목돈이 남습니다. '안 씀' 항목과 겹치는 구독 중 하나를 고르세요.</p>
+      </div>
+    </div>
+    <div class="box warn">
+      <b>위험 (55 이상)</b>
+      <p style="margin:6px 0 0">고정비가 소득을 잠식하고 있습니다. 해지 후보를 모두 정리한 뒤, 남은 항목도 요금제를 낮출 수 있는지 확인하세요. 통신·보험처럼 약정이 걸린 항목은 위약금을 먼저 확인하고 만기 시점에 정리하는 편이 안전합니다.</p>
+    </div>
+
+    <h2>7. 이 계산이 담지 못하는 것</h2>
+    <ul>
+      <li><b>요금 변동</b> — 서비스 가격은 오릅니다. 분기마다 한 번은 실제 청구액으로 고쳐 주세요.</li>
+      <li><b>약정·위약금</b> — 통신·인터넷·보험은 중도 해지 시 위약금이나 환급금이 발생합니다. 계산에 넣지 않았습니다.</li>
+      <li><b>가족 공유</b> — 한 계정을 여러 명이 쓰면 1인당 비용은 더 낮습니다. 항목 금액은 계정 단위입니다.</li>
+      <li><b>사용 가치</b> — '가끔 씀'을 20%로 보는 것은 어디까지나 추정입니다. 그 구독이 주는 만족은 숫자로 잡히지 않습니다.</li>
+      <li><b>세액공제·포인트</b> — 카드 할인, 통신 결합할인, 포인트 차감은 반영하지 않습니다. 실제 부담액은 청구서 기준입니다.</li>
+      <li><b>보험의 보장</b> — 보험료를 줄이면 보장이 줄 수 있습니다. 해지 판단은 보장 공백을 확인한 뒤에 하세요.</li>
+    </ul>
+
+    <h2>8. 개인정보</h2>
+    <p>입력값은 브라우저의 저장 공간에만 남고 서버로 전송되지 않습니다. 쿠키·광고·추적 스크립트·외부 폰트를 쓰지 않습니다. 자세한 내용은 <a href="privacy.html">개인정보처리방침</a>에 있습니다.</p>
+
+    <p><a class="backlink" href="index.html">← 진단기로 돌아가기</a></p>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-in">
+    <div>
+      <a class="logo" href="index.html"><span class="mark" aria-hidden="true">구</span><span>고정비·구독 누수 진단소</span></a>
+      <p class="footer-note">요금 예시 · 참고용 계산 · 서버 전송·추적·광고 없음</p>
+    </div>
+    <div class="footer-links">
+      <a href="index.html">진단기</a>
+      <a href="guide.html">계산 기준</a>
+      <a href="checklist.html">점검 체크리스트</a>
+      <a href="about.html">소개</a>
+      <a href="privacy.html">개인정보처리방침</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
