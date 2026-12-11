@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yutnori Classic — documentation</title>
+<style>
+  :root {
+    --ink: #2f2a22;
+    --muted: #7a6d59;
+    --line: #e0d3ba;
+    --paper: #fffaf0;
+    --bg: #f3ead8;
+    --accent: #b23a2f;
+    --code: #f6ecd9;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font: 15px/1.68 "Segoe UI", system-ui, -apple-system, "Malgun Gothic", sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+  }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 32px 22px 80px; }
+  header.hero {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 26px 28px;
+    box-shadow: 0 12px 34px rgba(70, 50, 20, 0.08);
+    margin-bottom: 26px;
+  }
+  .hero h1 { margin: 0 0 6px; font-size: 27px; letter-spacing: -0.01em; }
+  .hero p { margin: 0; color: var(--muted); }
+  .hero .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+  .badge {
+    font-size: 11.5px; font-weight: 700; letter-spacing: 0.03em;
+    padding: 4px 10px; border-radius: 999px;
+    background: var(--code); color: var(--muted);
+  }
+  nav.toc {
+    background: var(--paper); border: 1px solid var(--line); border-radius: 14px;
+    padding: 14px 20px; margin-bottom: 26px;
+  }
+  nav.toc ol { margin: 0; padding-left: 20px; columns: 2; column-gap: 28px; }
+  nav.toc a { color: var(--accent); text-decoration: none; }
+  nav.toc a:hover { text-decoration: underline; }
+  section {
+    background: var(--paper); border: 1px solid var(--line); border-radius: 14px;
+    padding: 20px 24px; margin-bottom: 18px;
+  }
+  h2 { font-size: 19px; margin: 0 0 10px; }
+  h3 { font-size: 14px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--accent); margin: 20px 0 6px; }
+  p { margin: 0 0 10px; }
+  code, pre { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; }
+  code { background: var(--code); padding: 1px 5px; border-radius: 5px; font-size: 13px; }
+  pre {
+    background: #2c2618; color: #f4ead6; padding: 14px 16px; border-radius: 10px;
+    overflow-x: auto; font-size: 12.8px; line-height: 1.55;
+  }
+  pre code { background: none; padding: 0; color: inherit; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 12px; font-size: 13.5px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
+  ul { margin: 0 0 10px; padding-left: 20px; }
+  li { margin-bottom: 5px; }
+  .note {
+    border-left: 3px solid var(--accent); background: #fdf3e6;
+    padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 12px 0; font-size: 13.8px;
+  }
+  footer { color: var(--muted); font-size: 12.5px; text-align: center; margin-top: 30px; }
+  @media (max-width: 620px) { nav.toc ol { columns: 1; } .wrap { padding: 18px 12px 60px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <h1>Yutnori Classic</h1>
+    <p>The Korean traditional board game as a self-contained HTML5 Canvas game.</p>
+    <div class="badges">
+      <span class="badge">Vanilla JS</span>
+      <span class="badge">No dependencies</span>
+      <span class="badge">No build step</span>
+      <span class="badge">2–4 teams</span>
+      <span class="badge">English / 한국어</span>
+      <span class="badge">3 themes</span>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <ol>
+      <li><a href="#start">Quick start</a></li>
+      <li><a href="#files">File layout</a></li>
+      <li><a href="#config">Configuration</a></li>
+      <li><a href="#rules">Rules and switches</a></li>
+      <li><a href="#language">Adding a language</a></li>
+      <li><a href="#embed">Embedding the game</a></li>
+      <li><a href="#api">JavaScript API</a></li>
+      <li><a href="#tests">Tests</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ol>
+  </nav>
+
+  <section id="start">
+    <h2>Quick start</h2>
+    <p>Unzip the item and open <code>index.html</code>. That is the entire installation: there is no build step, no package manager and no server-side code.</p>
+    <p>To publish it, upload the folder to any static host — GitHub Pages, Netlify, Cloudflare Pages, S3, or an ordinary Apache/Nginx directory.</p>
+    <div class="note">
+      Browsers block ES modules loaded from <code>file://</code> in some versions. If a double-click shows an empty board, serve the folder instead:
+      <code>python3 -m http.server 8000</code> and open <code>http://localhost:8000</code>.
+    </div>
+  </section>
+
+  <section id="files">
+    <h2>File layout</h2>
+    <table>
+      <tr><th>Path</th><th>What it holds</th></tr>
+      <tr><td><code>index.html</code></td><td>The game page: header, canvas, team cards, throw buttons, dialogs.</td></tr>
+      <tr><td><code>assets/css/app.css</code></td><td>Interface styles. Colour tokens for the three themes are at the top.</td></tr>
+      <tr><td><code>assets/js/config.js</code></td><td>Everything a buyer changes: brand, seats, rules, themes, timing, links.</td></tr>
+      <tr><td><code>assets/js/i18n.js</code></td><td>English and Korean strings plus the translator.</td></tr>
+      <tr><td><code>assets/js/rules.js</code></td><td>Rules engine. Pure functions, no DOM — the board table lives here too.</td></tr>
+      <tr><td><code>assets/js/ai.js</code></td><td>Computer player for easy, normal and hard.</td></tr>
+      <tr><td><code>assets/js/render.js</code></td><td>Canvas renderer: board, pieces, sticks, animation.</td></tr>
+      <tr><td><code>assets/js/game.js</code></td><td>Turn driver: throws, animation timing, computer turns, hints.</td></tr>
+      <tr><td><code>assets/js/audio.js</code></td><td>Web Audio sound effects, synthesised at runtime.</td></tr>
+      <tr><td><code>assets/js/ui.js</code></td><td>Interface wiring, dialogs, settings, keyboard.</td></tr>
+      <tr><td><code>assets/js/main.js</code></td><td>Entry point that connects the pieces.</td></tr>
+      <tr><td><code>docs/</code></td><td>This page and the station map for developers.</td></tr>
+      <tr><td><code>tests/</code></td><td>Rule assertions (browser page and headless runner).</td></tr>
+      <tr><td><code>tools/</code></td><td>Optional Playwright helpers used while building: screenshots, posed renders, a full-game smoke test.</td></tr>
+    </table>
+  </section>
+
+  <section id="config">
+    <h2>Configuration</h2>
+    <p>Open <code>assets/js/config.js</code>, change a value, reload. Nothing is compiled and nothing is cached.</p>
+<pre><code>export const CONFIG = {
+  brand: { name: 'Yutnori Classic', tagline: '...' },
+  locale: 'auto',            // 'auto' | 'en' | 'ko'
+  players: 2,                // 2, 3 or 4
+  seats: [                   // one entry per team
+    { name: 'Blue', korean: '청팀', color: '#2f6fdb', light: '#a9c8ff', dark: '#1b4ba3' },
+    ...
+  ],
+  ai: { seats: [false, true], difficulty: 'hard' },
+  rules: { piecesPerPlayer: 4, backDo: true, captureBonus: 1,
+           exactFinish: false, stickBias: 0.5, maxExtraThrows: 5 },
+  theme: 'hanji',            // 'hanji' | 'indigo' | 'dancheong'
+  board: { showStationNames: true, showLabels: true, showRoutes: true, animateSticks: true },
+  timing: { stickThrow: 640, step: 145, capture: 380, aiThink: 420 },
+  links: { author: 'https://example.com', support: '' }
+};</code></pre>
+    <h3>Teams</h3>
+    <p>Each seat needs a name, an optional Korean name, and three colours: the rim, the gradient and the shadow. Add a fifth colour and the board picks it up automatically once <code>players: 5</code> is used — the rules engine caps a game at four seats, so keep it at four or fewer.</p>
+    <h3>Timing</h3>
+    <p><code>stickThrow</code> is how long the sticks tumble, <code>step</code> is one station of travel, <code>capture</code> is the flight home and <code>aiThink</code> is the pause before the computer moves. Values are milliseconds.</p>
+    <h3>Links</h3>
+    <p>Fill <code>links.author</code> with your own site and it appears in the footer; leave it empty and the line disappears.</p>
+  </section>
+
+  <section id="rules">
+    <h2>Rules and switches</h2>
+    <p>The default ruleset is the one Korean families use most often.</p>
+    <table>
+      <tr><th>Rule</th><th>Behaviour</th></tr>
+      <tr><td>Sticks</td><td>도 do 1, 개 gae 2, 걸 geol 3, 윷 yut 4, 모 mo 5 steps. 윷 and 모 earn another throw.</td></tr>
+      <tr><td>Entering</td><td>Any forward throw may bring a new piece in: 도 → first station, 모 → the 모 corner.</td></tr>
+      <tr><td>Stacking (업기)</td><td>Land on your own piece and they become one unit that moves (and is captured) together.</td></tr>
+      <tr><td>Capturing (잡기)</td><td>Land on an opponent and every piece there returns to its yard. A capture earns an extra throw; bonuses add up.</td></tr>
+      <tr><td>Shortcuts</td><td>Stop exactly on 모, 뒷모 or 찌모 and the next move may take the diagonal through the centre — six steps home instead of sixteen.</td></tr>
+      <tr><td>Finishing</td><td>Passing the last station finishes a piece. The first team home with all four pieces wins.</td></tr>
+      <tr><td>Back-do (빽도)</td><td>Optional. One stick is marked; when only it lands flat the piece moves one step backwards. On the first station it rides off the board.</td></tr>
+      <tr><td>Exact finish</td><td>Optional. A throw that would overshoot the last station cannot be used by that piece.</td></tr>
+    </table>
+    <p>All of these are switchable from <code>CONFIG.rules</code> and, at runtime, from the in-game settings dialog (which stores the visitor's choice in <code>localStorage</code>).</p>
+    <p>See <code>docs/board-map.md</code> for the station table and the exact route model.</p>
+  </section>
+
+  <section id="language">
+    <h2>Adding a language</h2>
+    <ol>
+      <li>Open <code>assets/js/i18n.js</code> and copy the whole <code>en</code> block.</li>
+      <li>Rename the key (<code>ja</code>, <code>es</code>, …) and translate the values. Any key you leave out falls back to English, so a partial translation is safe.</li>
+      <li>Set <code>locale: 'ja'</code> in the config, or add the code to the language toggle in <code>ui.js</code>.</li>
+    </ol>
+    <p>The board labels use the same dictionary (<code>board.mo</code>, <code>board.bang</code>, …), so translated station names appear on the canvas as well.</p>
+  </section>
+
+  <section id="embed">
+    <h2>Embedding the game</h2>
+    <p>The simplest route is a full page: keep <code>index.html</code> and link to it. To place the game inside an existing layout, copy the markup you need and load the module yourself:</p>
+<pre><code>&lt;section class="stage"&gt;
+  &lt;canvas id="board"&gt;&lt;/canvas&gt;
+&lt;/section&gt;
+&lt;script type="module" src="/path/to/assets/js/main.js"&gt;&lt;/script&gt;</code></pre>
+    <p>The script expects the ids used in <code>index.html</code> (the canvas plus the buttons and panels). If you build your own controls, use the API below instead of the shipped interface.</p>
+  </section>
+
+  <section id="api">
+    <h2>JavaScript API</h2>
+    <p><code>window.YutnoriGame</code> exposes the running instance:</p>
+<pre><code>YutnoriGame.game.start()             // new match with the current settings
+YutnoriGame.game.throwNow()          // throw for the human whose turn it is
+YutnoriGame.game.selectResult(index) // pick a throw from the hand
+YutnoriGame.game.clickNode(nodeId)   // move the piece standing on that station
+YutnoriGame.game.enterFromYard()     // bring a new piece in
+YutnoriGame.game.choosePath('inner') // take the diagonal from a shortcut corner
+YutnoriGame.game.hint()
+YutnoriGame.game.getState()          // plain data snapshot
+YutnoriGame.ui.setLocale('ko')
+YutnoriGame.renderer.setTheme('indigo')</code></pre>
+    <p>The rules engine can be used on its own — it has no DOM dependency:</p>
+<pre><code>import * as R from './assets/js/rules.js';
+let state = R.createState({ players: 2, seed: 7 });
+state = R.doThrow(state, R.makeRandom(7)).state;
+const moves = R.legalMoves(state, 0, state.pending[0]);</code></pre>
+  </section>
+
+  <section id="tests">
+    <h2>Tests</h2>
+    <p><strong>In the browser:</strong> open <code>tests/rules-tests.html</code> — 31 assertions covering the route graph, entry, capture, stacking, back-do, turn flow and two complete games.</p>
+    <p><strong>Headless:</strong> if you have Python and the <code>quickjs</code> package:</p>
+    <pre><code>python3 tests/run-rules.py</code></pre>
+    <p>Optional Playwright helpers in <code>tools/</code> play a whole game through the real interface (<code>smoke.py</code>) and render scripted positions for screenshots (<code>pose.py</code>).</p>
+  </section>
+
+  <section id="faq">
+    <h2>FAQ</h2>
+    <h3>Can I remove the computer?</h3>
+    <p>Yes — set every entry of <code>ai.seats</code> to <code>false</code>, or tick "Pass and play" in the settings dialog.</p>
+    <h3>How do I change the colours?</h3>
+    <p>Two places: <code>themes{}</code> in <code>config.js</code> for the canvas, and the <code>body[data-theme]</code> blocks in <code>app.css</code> for the page chrome.</p>
+    <h3>Why is there no audio file?</h3>
+    <p>All sound is generated with the Web Audio API when it is played. Nothing to license, nothing to download, and the volume follows the settings slider.</p>
+    <h3>Does it work offline?</h3>
+    <p>Yes. There are no network requests at all — no fonts, no CDN, no analytics.</p>
+    <h3>Can I use it in a commercial project?</h3>
+    <p>Your licence from Codester defines that. Nothing inside the item restricts it.</p>
+  </section>
+
+  <footer>
+    Yutnori Classic · all code, artwork and sound are original work.
+  </footer>
+</div>
+</body>
+</html>

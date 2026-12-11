@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="hanji">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Yutnori Classic — the Korean traditional board game as a self-contained HTML5 Canvas game. Two to four teams, a computer opponent, English and Korean.">
+<title>Yutnori Classic — Korean traditional board game</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f6efe1'/%3E%3Cg stroke='%238a7355' stroke-width='4' stroke-linecap='round'%3E%3Cline x1='16' y1='20' x2='16' y2='46'/%3E%3Cline x1='27' y1='18' x2='27' y2='44'/%3E%3Cline x1='38' y1='20' x2='38' y2='46'/%3E%3Cline x1='49' y1='18' x2='49' y2='44'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body data-theme="hanji">
+
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">윷</span>
+      <span class="brand-text">
+        <strong data-i18n="app.title">Yutnori Classic</strong>
+        <small data-i18n="app.subtitle">Korean traditional board game</small>
+      </span>
+    </div>
+    <nav class="topbar-actions">
+      <button type="button" class="icon-button" data-act="rules" data-i18n-title="ui.rules" title="How to play">
+        <span aria-hidden="true">?</span><span class="sr-only" data-i18n="ui.rules">How to play</span>
+      </button>
+      <button type="button" class="icon-button" data-act="settings" data-i18n-title="ui.settings" title="Settings">
+        <span aria-hidden="true">⚙</span><span class="sr-only" data-i18n="ui.settings">Settings</span>
+      </button>
+      <button type="button" class="icon-button" data-act="sound" data-i18n-title="ui.sound" title="Sound">
+        <span aria-hidden="true" data-sound-icon>♪</span><span class="sr-only" data-i18n="ui.sound">Sound</span>
+      </button>
+      <button type="button" class="text-button" data-act="lang" data-i18n="ui.language">한국어</button>
+    </nav>
+  </header>
+
+  <main class="layout">
+
+    <section class="stage">
+      <canvas id="board" aria-label="Yutnori board" role="img"></canvas>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      <div class="win-overlay" id="win-overlay" hidden>
+        <div class="win-card">
+          <p class="win-kicker" data-i18n="msg.gameOver">Match over</p>
+          <h2 id="win-title">—</h2>
+          <button type="button" class="primary" data-act="rematch" data-i18n="ui.rematch">Play again</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="sidebar">
+      <div class="teams" id="teams"></div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h3 data-i18n="status.pending">Throw to spend</h3>
+          <span class="badge" id="turn-badge" data-i18n="ui.turn">Turn</span>
+        </div>
+        <div class="hand" id="hand"></div>
+        <p class="hint-line" id="status-line"></p>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="primary" id="throw-button" data-act="throw">
+          <span data-i18n="ui.throw">Throw the sticks</span>
+        </button>
+        <div class="action-row">
+          <button type="button" class="ghost" id="enter-button" data-act="enter" data-i18n="ui.yard">Yard</button>
+          <button type="button" class="ghost" id="hint-button" data-act="hint" data-i18n="ui.hint">Hint</button>
+          <button type="button" class="ghost" id="new-button" data-act="new-game" data-i18n="ui.newGame">New game</button>
+        </div>
+        <div class="path-choice" id="path-choice" hidden>
+          <button type="button" class="choice" data-act="path-outer" data-i18n="msg.outer">Around the square</button>
+          <button type="button" class="choice" data-act="path-inner" data-i18n="msg.shortcut">Shortcut through the centre</button>
+        </div>
+      </div>
+    </aside>
+
+  </main>
+
+  <footer class="site-footer">
+    <span data-i18n="footer.rights">All code, artwork and sound in this item are original work.</span>
+    <a id="author-link" href="#" rel="noopener" hidden data-i18n="footer.credit">Yutnori Classic</a>
+  </footer>
+
+</div>
+
+<!-- How to play ------------------------------------------------------- -->
+<div class="modal" id="rules-modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+    <header class="modal-head">
+      <h2 id="rules-title" data-i18n="rules.title">How to play Yutnori</h2>
+      <button type="button" class="icon-button" data-act="close" aria-label="Close">✕</button>
+    </header>
+    <div class="modal-body" id="rules-body">
+      <p class="lede" data-i18n="rules.intro"></p>
+      <h3 data-i18n="rules.sticks">The four sticks</h3>
+      <p data-i18n="rules.sticks.body"></p>
+      <h3 data-i18n="rules.move">Moving</h3>
+      <p data-i18n="rules.move.body"></p>
+      <h3 data-i18n="rules.stack">Stacking</h3>
+      <p data-i18n="rules.stack.body"></p>
+      <h3 data-i18n="rules.capture">Capturing</h3>
+      <p data-i18n="rules.capture.body"></p>
+      <h3 data-i18n="rules.shortcut">Shortcuts</h3>
+      <p data-i18n="rules.shortcut.body"></p>
+      <h3 data-i18n="rules.finish">Finishing</h3>
+      <p data-i18n="rules.finish.body"></p>
+      <h3 data-i18n="rules.keys">Keyboard</h3>
+      <p data-i18n="rules.keys.body"></p>
+    </div>
+  </div>
+</div>
+
+<!-- Settings ---------------------------------------------------------- -->
+<div class="modal" id="settings-modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <header class="modal-head">
+      <h2 id="settings-title" data-i18n="settings.title">Settings</h2>
+      <button type="button" class="icon-button" data-act="close" aria-label="Close">✕</button>
+    </header>
+    <div class="modal-body">
+
+      <fieldset>
+        <legend data-i18n="settings.players">Teams</legend>
+        <div class="segmented" id="players-control">
+          <label><input type="radio" name="players" value="2" checked><span data-i18n="settings.two">2 teams</span></label>
+          <label><input type="radio" name="players" value="3"><span data-i18n="settings.three">3 teams</span></label>
+          <label><input type="radio" name="players" value="4"><span data-i18n="settings.four">4 teams</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend data-i18n="settings.difficulty">Computer strength</legend>
+        <div class="segmented" id="difficulty-control">
+          <label><input type="radio" name="difficulty" value="easy"><span data-i18n="settings.easy">Easy</span></label>
+          <label><input type="radio" name="difficulty" value="normal"><span data-i18n="settings.normal">Normal</span></label>
+          <label><input type="radio" name="difficulty" value="hard"><span data-i18n="settings.hard">Hard</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend data-i18n="settings.theme">Board theme</legend>
+        <div class="segmented" id="theme-control">
+          <label><input type="radio" name="theme" value="hanji"><span data-i18n="settings.theme.hanji">Hanji paper</span></label>
+          <label><input type="radio" name="theme" value="indigo"><span data-i18n="settings.theme.indigo">Indigo night</span></label>
+          <label><input type="radio" name="theme" value="dancheong"><span data-i18n="settings.theme.dancheong">Dancheong</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend data-i18n="settings.title">Settings</legend>
+        <label class="switch"><input type="checkbox" id="opt-hotseat"><span data-i18n="settings.hotseat">Pass and play</span></label>
+        <label class="switch"><input type="checkbox" id="opt-backdo"><span data-i18n="settings.backDo">Back-do</span></label>
+        <label class="switch"><input type="checkbox" id="opt-exact"><span data-i18n="settings.exactFinish">Finish on an exact step</span></label>
+        <label class="switch"><input type="checkbox" id="opt-names"><span data-i18n="settings.names">Station names</span></label>
+        <label class="switch"><input type="checkbox" id="opt-routes"><span data-i18n="settings.routes">Route hints</span></label>
+        <label class="switch"><input type="checkbox" id="opt-anim"><span data-i18n="settings.animation">Animate throws</span></label>
+        <label class="switch"><input type="checkbox" id="opt-sound"><span data-i18n="settings.sound">Sound effects</span></label>
+        <label class="range"><span data-i18n="settings.volume">Volume</span>
+          <input type="range" id="opt-volume" min="0" max="1" step="0.05">
+        </label>
+      </fieldset>
+
+      <button type="button" class="primary wide" data-act="restart" data-i18n="settings.restart">Apply and start a new game</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="assets/js/main.js"></script>
+</body>
+</html>
