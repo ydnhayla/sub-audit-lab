@@ -1,0 +1,3461 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="hanji">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#efe4cf">
+<meta name="description" content="한옥 마당 고누놀이 — 우물고누·호박고누·참고누를 한자리에서. Korean traditional gonu board games with a computer opponent, two-player mode, Korean and English.">
+<title>한옥 마당 고누놀이 — Hanok Courtyard Gonu</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23f6efe1'/%3E%3Cg stroke='%233c3327' stroke-width='2.6' fill='none'%3E%3Crect x='12' y='12' width='40' height='40'/%3E%3Cpath d='M12 12 52 52M52 12 12 52'/%3E%3C/g%3E%3Ccircle cx='32' cy='32' r='4' fill='%239c3b2e'/%3E%3C/svg%3E">
+<style>
+/* ==========================================================================
+   Hanok Courtyard Gonu — layout and skin
+   Hanji paper and dancheong colour, three themes, one screen for phone,
+   tablet and desktop. No web fonts: the game asks for serif Korean faces
+   that are already on the device and falls back gracefully.
+   ========================================================================== */
+
+:root {
+  --hanji: #efe4cf;
+  --hanji-2: #e3d3b6;
+  --paper: #f7efdd;
+  --ink: #3c3327;
+  --ink-soft: #6d6151;
+  --accent: #9c3b2e;
+  --accent-2: #2f5d50;
+  --gold: #c19a4b;
+  --edge: rgba(70, 55, 38, 0.16);
+  --shadow: rgba(60, 45, 25, 0.18);
+  --serif: "Noto Serif CJK KR", "Nanum Myeongjo", "Batang", "Apple SD Gothic Neo", "Malgun Gothic", serif;
+  --sans: "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+}
+
+[data-theme="indigo"] {
+  --hanji: #dde6ef;
+  --hanji-2: #cbd9e8;
+  --paper: #f4f7fb;
+  --ink: #22303f;
+  --ink-soft: #4b6178;
+  --accent: #a8402f;
+  --accent-2: #2f6d7a;
+  --gold: #b7913f;
+  --edge: rgba(38, 56, 76, 0.15);
+  --shadow: rgba(20, 34, 48, 0.18);
+}
+
+[data-theme="dancheong"] {
+  --hanji: #efe1d6;
+  --hanji-2: #e0c9bb;
+  --paper: #fbf1e4;
+  --ink: #33251f;
+  --ink-soft: #6a5347;
+  --accent: #b5432f;
+  --accent-2: #2c6b58;
+  --gold: #c8a04a;
+  --edge: rgba(74, 46, 34, 0.15);
+  --shadow: rgba(60, 34, 22, 0.18);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--hanji);
+  color: var(--ink);
+  font-family: var(--sans);
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+}
+
+body {
+  background-image:
+    radial-gradient(circle at 20% 10%, rgba(255, 255, 255, 0.55), transparent 55%),
+    linear-gradient(160deg, var(--hanji), var(--hanji-2));
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 10px 14px 8px;
+  gap: 10px;
+}
+
+/* ------------------------------------------------------------------ top */
+.topbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px 2px 6px;
+  border-bottom: 1px solid var(--edge);
+}
+
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+.brand-mark {
+  width: 38px; height: 38px;
+  display: grid; place-items: center;
+  background: var(--accent);
+  color: #fdf3e2;
+  border-radius: 9px;
+  font-family: var(--serif);
+  font-size: 21px;
+  line-height: 1;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.12);
+  flex: 0 0 auto;
+}
+
+.brand-text { display: flex; flex-direction: column; min-width: 0; }
+.brand-text strong {
+  font-family: var(--serif);
+  font-size: clamp(16px, 2.1vw, 20px);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.brand-text small {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topbar-actions { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+
+.icon-button, .text-button {
+  font-family: var(--sans);
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.45);
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+.icon-button {
+  width: 34px; height: 34px;
+  display: grid; place-items: center;
+  font-size: 15px;
+  padding: 0;
+}
+.text-button {
+  height: 34px;
+  padding: 0 11px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+}
+.icon-button:hover, .text-button:hover { background: rgba(255, 255, 255, 0.8); }
+.icon-button:active, .text-button:active { transform: translateY(1px); }
+.icon-button.is-off { opacity: 0.45; }
+
+/* ---------------------------------------------------------------- stage */
+.stage {
+  flex: 1 1 auto;
+  display: flex;
+  gap: 12px;
+  min-height: 0;
+}
+
+.board-area {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--hanji);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+
+#board {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: manipulation;
+}
+
+.board-tag {
+  position: absolute;
+  top: 12px; left: 14px;
+  display: flex; align-items: center; gap: 6px;
+  font-family: var(--serif);
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  background: rgba(255, 252, 244, 0.72);
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  padding: 4px 12px;
+  backdrop-filter: blur(4px);
+  pointer-events: none;
+}
+.board-tag::before {
+  content: "";
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0.8;
+}
+
+.board-flash {
+  position: absolute;
+  left: 50%; top: 16%;
+  transform: translate(-50%, -6px) scale(0.92);
+  padding: 8px 22px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff6e8;
+  font-family: var(--serif);
+  font-size: 20px;
+  letter-spacing: 0.16em;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  box-shadow: 0 6px 18px rgba(120, 40, 25, 0.28);
+}
+.board-flash.show {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+
+/* ----------------------------------------------------------------- side */
+.side {
+  flex: 0 0 250px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-height: 0;
+}
+
+.turn-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid var(--edge);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset;
+}
+.turn-dot {
+  width: 15px; height: 15px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  background: radial-gradient(circle at 34% 32%, #fffdf4, #e6d6b4 70%, #b99b6c);
+  box-shadow: 0 1px 3px rgba(60, 40, 20, 0.3);
+}
+.turn-dot.dark { background: radial-gradient(circle at 34% 32%, #5c4d3f, #3b3229 65%, #191510); }
+.turn-text { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
+.turn-text strong { font-family: var(--serif); font-size: 15px; }
+.turn-text small { font-size: 11px; color: var(--ink-soft); letter-spacing: 0.04em; }
+
+.scoreboard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.42);
+  border: 1px solid var(--edge);
+}
+.score-row { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.score-row.is-turn { font-weight: 700; }
+.place-note {
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--edge);
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
+  color: var(--ink-soft);
+}
+.disc {
+  width: 13px; height: 13px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+.disc.light { background: radial-gradient(circle at 34% 32%, #fffdf4, #efe0c2 70%, #b99b6c); box-shadow: 0 0 0 1px rgba(140, 115, 70, 0.5); }
+.disc.dark { background: radial-gradient(circle at 34% 32%, #5c4d3f is, #3b3229 65%, #191510); background: radial-gradient(circle at 34% 32%, #5c4d3f, #3b3229 65%, #191510); box-shadow: 0 0 0 1px rgba(30, 22, 14, 0.6); }
+.score-name { flex: 1 1 auto; color: var(--ink); }
+.score-val {
+  font-family: var(--serif);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.side-note {
+  margin: 0;
+  padding: 0 4px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  min-height: 34px;
+}
+
+.side-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.ghost-button, .solid-button {
+  flex: 1 1 0;
+  min-width: 66px;
+  height: 36px;
+  border-radius: 10px;
+  font-family: var(--sans);
+  font-size: 13px;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.12s ease, opacity 0.12s ease;
+}
+.ghost-button {
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid var(--edge);
+  color: var(--ink);
+}
+.ghost-button:hover { background: rgba(255, 255, 255, 0.85); }
+.ghost-button:disabled { opacity: 0.4; cursor: default; }
+.solid-button {
+  background: var(--accent);
+  border: 1px solid rgba(0, 0, 0, 0.16);
+  color: #fdf3e2;
+  font-weight: 600;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.14);
+}
+.solid-button:hover { filter: brightness(1.06); }
+.ghost-button:active, .solid-button:active { transform: translateY(1px); }
+
+.side-meta {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--ink-soft);
+  border-top: 1px dashed var(--edge);
+  padding-top: 7px;
+  letter-spacing: 0.02em;
+}
+
+/* --------------------------------------------------------------- footer */
+.universe {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 2px 0;
+  border-top: 1px solid var(--edge);
+  overflow: hidden;
+}
+.universe-label {
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+.universe-links {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+.universe-links::-webkit-scrollbar { display: none; }
+.universe-links a {
+  flex: 0 0 auto;
+  font-size: 11px;
+  color: var(--ink-soft);
+  text-decoration: none;
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  padding: 3px 9px;
+  background: rgba(255, 255, 255, 0.35);
+  white-space: nowrap;
+}
+.universe-links a:hover { color: var(--accent); border-color: var(--accent); }
+
+/* -------------------------------------------------------------- overlay */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(38, 30, 20, 0.42);
+  backdrop-filter: blur(3px);
+  overflow: auto;
+}
+.overlay[hidden] { display: none; }
+
+.sheet {
+  width: min(640px, 100%);
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  background: var(--paper);
+  border-radius: 18px;
+  border: 1px solid var(--edge);
+  box-shadow: 0 24px 60px rgba(30, 20, 10, 0.32);
+  padding: 22px 24px 20px;
+  position: relative;
+  animation: sheet-in 0.18s ease-out;
+}
+@keyframes sheet-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+
+.sheet h1 {
+  margin: 0 0 4px;
+  font-family: var(--serif);
+  font-size: clamp(24px, 4.6vw, 34px);
+  letter-spacing: -0.01em;
+}
+.sheet h2 {
+  margin: 18px 0 8px;
+  font-family: var(--serif);
+  font-size: 16px;
+}
+.sheet p { margin: 0 0 10px; font-size: 13px; line-height: 1.65; color: var(--ink-soft); }
+.sheet .lead { color: var(--ink); font-size: 14px; }
+.sheet .tagline { font-family: var(--serif); color: var(--accent); margin-bottom: 16px; }
+
+.sheet .kicker {
+  display: inline-block;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 8px 0 6px;
+}
+.variant-card {
+  text-align: left;
+  padding: 11px 12px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--edge);
+  background: rgba(255, 255, 255, 0.6);
+  cursor: pointer;
+  transition: border-color 0.12s ease, background 0.12s ease, transform 0.12s ease;
+}
+.variant-card:hover { transform: translateY(-1px); }
+.variant-card.is-on {
+  border-color: var(--accent);
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 0 0 2px rgba(156, 59, 46, 0.16);
+}
+.variant-card .vc-name { font-family: var(--serif); font-size: 15px; display: block; }
+.variant-card .vc-sub { font-size: 10.5px; color: var(--ink-soft); display: block; margin-top: 2px; letter-spacing: 0.02em; }
+.variant-card .vc-desc { font-size: 11px; color: var(--ink-soft); display: block; margin-top: 6px; line-height: 1.45; }
+
+.segmented {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 6px 0 4px;
+}
+.seg {
+  padding: 8px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--edge);
+  background: rgba(255, 255, 255, 0.5);
+  font-size: 12.5px;
+  cursor: pointer;
+  color: var(--ink);
+}
+.seg.is-on { background: var(--ink); color: #fdf3e2; border-color: var(--ink); }
+.seg small { display: block; font-size: 10px; opacity: 0.7; }
+
+.sheet-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 18px;
+  flex-wrap: wrap;
+}
+.big-button {
+  flex: 1 1 160px;
+  height: 46px;
+  border-radius: 12px;
+  border: 1px solid rgba(0, 0, 0, 0.16);
+  background: var(--accent);
+  color: #fdf3e2;
+  font-family: var(--serif);
+  font-size: 16px;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.16);
+}
+.big-button:hover { filter: brightness(1.06); }
+.plain-button {
+  flex: 1 1 120px;
+  height: 46px;
+  border-radius: 12px;
+  border: 1px solid var(--edge);
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--ink);
+  font-size: 13.5px;
+  cursor: pointer;
+}
+.plain-button:hover { background: #fff; }
+
+.close-button {
+  position: absolute;
+  top: 12px; right: 12px;
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--edge);
+  background: rgba(255, 255, 255, 0.7);
+  color: var(--ink);
+  font-size: 16px;
+  cursor: pointer;
+  display: grid; place-items: center;
+}
+
+.rules-list { margin: 8px 0 0; padding-left: 18px; }
+.rules-list li { font-size: 13px; line-height: 1.7; color: var(--ink-soft); margin-bottom: 4px; }
+.rules-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 14px;
+  margin: 12px 0 0;
+  font-size: 12px;
+}
+.rules-facts div { display: flex; gap: 8px; border-bottom: 1px dashed var(--edge); padding-bottom: 4px; }
+.rules-facts dt { color: var(--ink-soft); min-width: 62px; }
+.rules-facts dd { margin: 0; color: var(--ink); }
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px dashed var(--edge);
+  font-size: 13px;
+}
+.setting-row:last-of-type { border-bottom: 0; }
+.theme-swatches { display: flex; gap: 6px; }
+.swatch {
+  width: 28px; height: 28px;
+  border-radius: 8px;
+  border: 2px solid transparent;
+  cursor: pointer;
+}
+.swatch.is-on { border-color: var(--ink); }
+.swatch.hanji { background: linear-gradient(135deg, #f7efdd, #d9c39c); }
+.swatch.indigo { background: linear-gradient(135deg, #eef3fa, #9fb2c6); }
+.swatch.dancheong { background: linear-gradient(135deg, #fbf1e4, #b5432f); }
+
+.result-mark {
+  font-family: var(--serif);
+  font-size: 40px;
+  line-height: 1;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+.result-sub { font-size: 13px; color: var(--ink-soft); margin-bottom: 4px; }
+
+.hint-text { font-size: 12px; color: var(--accent-2); min-height: 16px; }
+
+/* ----------------------------------------------------------- responsive */
+@media (max-width: 900px) {
+  .side { flex-basis: 214px; }
+  .sheet { padding: 20px 18px 18px; }
+}
+
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+  .app { padding: 8px 10px 6px; gap: 8px; }
+  .stage { flex-direction: column; }
+  .board-area { flex: 1 1 auto; min-height: 46vh; }
+  .side {
+    flex: 0 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+  .turn-card, .scoreboard, .side-note, .side-buttons, .side-meta { min-width: 0; }
+  .side-note { grid-column: 1 / -1; min-height: 0; padding: 0 2px; font-size: 11.5px; }
+  .side-buttons { grid-column: 1 / -1; }
+  .side-meta { grid-column: 1 / -1; margin-top: 0; padding-top: 5px; }
+  .turn-card { padding: 8px 10px; }
+  .scoreboard { padding: 8px 10px; gap: 4px; }
+  .score-row { font-size: 12px; }
+  .ghost-button, .solid-button { height: 33px; font-size: 12px; }
+  .cards { grid-template-columns: 1fr; }
+  .variant-card { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; align-items: baseline; }
+  .variant-card .vc-name { grid-column: 1; }
+  .variant-card .vc-sub { grid-column: 2; }
+  .variant-card .vc-desc { grid-column: 1 / -1; margin-top: 4px; }
+  .rules-facts { grid-template-columns: 1fr; }
+  .board-tag { font-size: 11px; padding: 3px 9px; top: 8px; left: 9px; }
+}
+
+@media (max-height: 560px) and (min-aspect-ratio: 1/1) {
+  .app { padding: 6px 10px 4px; gap: 6px; }
+  .brand-mark { width: 30px; height: 30px; font-size: 17px; }
+  .brand-text small { display: none; }
+  .icon-button, .text-button { height: 30px; }
+  .icon-button { width: 30px; }
+  .turn-card { padding: 7px 9px; }
+  .scoreboard { padding: 7px 9px; }
+  .side-note { display: none; }
+  .side-meta { display: none; }
+  .ghost-button, .solid-button { height: 30px; }
+  .universe { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet { animation: none; }
+  .board-flash { transition: none; }
+}
+
+</style>
+</head>
+<body data-theme="hanji">
+
+<div class="app" id="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">고</span>
+      <span class="brand-text">
+        <strong data-i18n="app.title">한옥 마당 고누놀이</strong>
+        <small data-i18n="app.subtitle">Hanok Courtyard Gonu</small>
+      </span>
+    </div>
+    <nav class="topbar-actions">
+      <button type="button" class="icon-button" data-act="rules" data-i18n-title="ui.rules" title="놀이 방법">
+        <span aria-hidden="true">?</span><span class="sr-only" data-i18n="ui.rules">놀이 방법</span>
+      </button>
+      <button type="button" class="icon-button" data-act="sound" data-i18n-title="ui.sound" title="소리">
+        <span aria-hidden="true" id="soundGlyph">♪</span><span class="sr-only" data-i18n="ui.sound">소리</span>
+      </button>
+      <button type="button" class="icon-button" data-act="settings" data-i18n-title="ui.settings" title="설정">
+        <span aria-hidden="true">⚙</span><span class="sr-only" data-i18n="ui.settings">설정</span>
+      </button>
+      <button type="button" class="text-button lang-button" data-act="lang" id="langButton">EN</button>
+    </nav>
+  </header>
+
+  <main class="stage">
+    <section class="board-area">
+      <canvas id="board" aria-label="고누 말판"></canvas>
+      <div class="board-tag"><span id="variantTag">우물고누</span></div>
+      <div class="board-flash" id="boardFlash" aria-live="polite"></div>
+    </section>
+
+    <aside class="side">
+      <div class="turn-card" id="turnCard">
+        <span class="turn-dot" id="turnDot" aria-hidden="true"></span>
+        <div class="turn-text">
+          <strong id="turnTitle">내 차례</strong>
+          <small id="turnSub">청 말</small>
+        </div>
+      </div>
+
+      <div class="scoreboard">
+        <div class="score-row" id="row1">
+          <span class="disc light" aria-hidden="true"></span>
+          <span class="score-name" id="name1">나</span>
+          <span class="score-val" id="score1">2</span>
+        </div>
+        <div class="score-row" id="row2">
+          <span class="disc dark" aria-hidden="true"></span>
+          <span class="score-name" id="name2">컴퓨터</span>
+          <span class="score-val" id="score2">2</span>
+        </div>
+        <div class="place-note" id="placeNote" hidden></div>
+      </div>
+
+      <p class="side-note" id="sideNote">움직일 말을 고르세요.</p>
+
+      <div class="side-buttons">
+        <button type="button" class="ghost-button" data-act="undo" id="undoButton">무르기</button>
+        <button type="button" class="ghost-button" data-act="hint" id="hintButton">힌트</button>
+        <button type="button" class="solid-button" data-act="new" id="newButton">새 판</button>
+      </div>
+
+      <div class="side-meta">
+        <span id="metaMoves">수 0</span>
+        <span id="metaLast">—</span>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="universe">
+    <span class="universe-label" data-i18n="footer.universe">한옥 마당 놀이 동산</span>
+    <nav class="universe-links" id="universeLinks"></nav>
+  </footer>
+</div>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+</div>
+
+<script>
+/* ---- assets/js/config.js ---- */
+/* ==========================================================================
+   Hanok Courtyard Gonu — configuration
+   Every board is described by plain data: points, edges and (for Cham Gonu)
+   the twenty three-in-a-row lines. Coordinates live in a 1000x1000 board
+   space; the renderer scales that to whatever the canvas is given.
+   No dependencies, no external assets.
+   ========================================================================== */
+(function (root) {
+  'use strict';
+
+  var GONU = root.GONU = root.GONU || {};
+
+  var WHITE = 1;   /* 청 — the first player (light pieces) */
+  var BLACK = 2;   /* 흑 — the second player (dark pieces) */
+  var PEG = 3;     /* 말뚝 — a blocked intersection (Cham Gonu only) */
+
+  /* ---------------------------------------------------------------- Umul */
+  /* Five points: four corners of a square and the centre. The bottom side is
+     the well (우물), so that side is not a road and nobody crosses it. */
+  var UMUL = {
+    id: 'umul',
+    order: 1,
+    name: { ko: '우물고누', en: 'Umul Gonu' },
+    sub: { ko: '샘고누 · 가장 순한 고누', en: 'The well board · the gentlest gonu' },
+    shape: { kind: 'square', well: { cx: 500, cy: 832, half: 332, dip: 92 } },
+    pieces: 2,
+    mode: 'trap',
+    points: [
+      { x: 168, y: 168 }, { x: 832, y: 168 },
+      { x: 168, y: 832 }, { x: 832, y: 832 },
+      { x: 500, y: 500 }
+    ],
+    edges: [[0, 1], [0, 2], [1, 3], [0, 4], [1, 4], [2, 4], [3, 4]],
+    /* the side that runs through the well — drawn, never walked */
+    blocked: [[2, 3]],
+    lines: [],
+    center: 4,
+    /* the piece standing beside the well may not enter the centre on that
+       side's very first move (한국민족문화대백과사전) */
+    firstMoveBan: { 1: { from: 2, to: 4 }, 2: { from: 3, to: 4 } },
+    start: { 1: [0, 2], 2: [1, 3] }
+  };
+
+  /* --------------------------------------------------------------- Hobak */
+  /* A round yard (호박/pumpkin board) with a cross inside and one home row
+     of three pieces for each side. Pieces leave home once and never return. */
+  var HOBAK = {
+    id: 'hobak',
+    order: 2,
+    name: { ko: '호박고누', en: 'Hobak Gonu' },
+    sub: { ko: '사발고누 · 길을 막아 이기는 고누', en: 'The round board · win by blocking' },
+    shape: { kind: 'circle', cx: 500, cy: 530, r: 235 },
+    pieces: 3,
+    mode: 'trap',
+    points: [
+      { x: 500, y: 295 },  /* 0 N  */
+      { x: 735, y: 530 },  /* 1 E  */
+      { x: 500, y: 765 },  /* 2 S  */
+      { x: 265, y: 530 },  /* 3 W  */
+      { x: 500, y: 530 },  /* 4 C  */
+      { x: 336, y: 170 },  /* 5 T1 */
+      { x: 500, y: 170 },  /* 6 T2 */
+      { x: 664, y: 170 },  /* 7 T3 */
+      { x: 336, y: 890 },  /* 8 B1 */
+      { x: 500, y: 890 },  /* 9 B2 */
+      { x: 664, y: 890 }   /* 10 B3 */
+    ],
+    edges: [
+      [0, 1], [1, 2], [2, 3], [3, 0],      /* the rim */
+      [0, 4], [1, 4], [2, 4], [3, 4],      /* the cross */
+      [5, 6], [6, 7], [6, 0],              /* the upper home row */
+      [8, 9], [9, 10], [9, 2]              /* the lower home row */
+    ],
+    lines: [],
+    center: 4,
+    /* a piece may step into a home row only while it is in that same row */
+    homeRows: { 1: [5, 6, 7], 2: [8, 9, 10] },
+    start: { 1: [5, 6, 7], 2: [8, 9, 10] }
+  };
+
+  /* ---------------------------------------------------------------- Cham */
+  /* Three nested squares, their side-midpoints joined by four spokes and
+     their corners by four diagonals: 24 intersections and 20 lines of three. */
+  var CHAM = {
+    id: 'cham',
+    order: 3,
+    name: { ko: '참고누', en: 'Cham Gonu' },
+    sub: { ko: '곤질고누 · 꼰을 만들어 따내는 고누', en: 'The true board · make a line of three' },
+    shape: { kind: 'nested', rings: [330, 220, 110] },
+    pieces: 12,
+    mode: 'line',
+    points: [
+      /* outer ring */
+      { x: 170, y: 170 }, { x: 500, y: 170 }, { x: 830, y: 170 }, { x: 830, y: 500 },
+      { x: 830, y: 830 }, { x: 500, y: 830 }, { x: 170, y: 830 }, { x: 170, y: 500 },
+      /* middle ring */
+      { x: 280, y: 280 }, { x: 500, y: 280 }, { x: 720, y: 280 }, { x: 720, y: 500 },
+      { x: 720, y: 720 }, { x: 500, y: 720 }, { x: 280, y: 720 }, { x: 280, y: 500 },
+      /* inner ring */
+      { x: 390, y: 390 }, { x: 500, y: 390 }, { x: 610, y: 390 }, { x: 610, y: 500 },
+      { x: 610, y: 610 }, { x: 500, y: 610 }, { x: 390, y: 610 }, { x: 390, y: 500 }
+    ],
+    edges: [
+      [0, 1], [1, 2], [6, 5], [5, 4], [0, 7], [7, 6], [2, 3], [3, 4],
+      [8, 9], [9, 10], [14, 13], [13, 12], [8, 15], [15, 14], [10, 11], [11, 12],
+      [16, 17], [17, 18], [22, 21], [21, 20], [16, 23], [23, 22], [18, 19], [19, 20],
+      [1, 9], [9, 17], [5, 13], [13, 21], [7, 15], [15, 23], [3, 11], [11, 19],
+      [0, 8], [8, 16], [2, 10], [10, 18], [4, 12], [12, 20], [6, 14], [14, 22]
+    ],
+    lines: [
+      /* outer */
+      [0, 1, 2], [6, 5, 4], [0, 7, 6], [2, 3, 4],
+      /* middle */
+      [8, 9, 10], [14, 13, 12], [8, 15, 14], [10, 11, 12],
+      /* inner */
+      [16, 17, 18], [22, 21, 20], [16, 23, 22], [18, 19, 20],
+      /* spokes through the side midpoints */
+      [1, 9, 17], [5, 13, 21], [7, 15, 23], [3, 11, 19],
+      /* diagonals through the corners */
+      [0, 8, 16], [2, 10, 18], [4, 12, 20], [6, 14, 22]
+    ],
+    start: { 1: [], 2: [] }
+  };
+
+  var VARIANTS = { umul: UMUL, hobak: HOBAK, cham: CHAM };
+  var ORDER = ['umul', 'hobak', 'cham'];
+
+  /* adjacency built once from the edge list */
+  ORDER.forEach(function (key) {
+    var v = VARIANTS[key];
+    var adj = v.points.map(function () { return []; });
+    v.edges.forEach(function (e) {
+      adj[e[0]].push(e[1]);
+      adj[e[1]].push(e[0]);
+    });
+    v.adj = adj;
+    /* which lines pass through each point (Cham only) */
+    var through = v.points.map(function () { return []; });
+    v.lines.forEach(function (line, i) {
+      line.forEach(function (p) { through[p].push(i); });
+    });
+    v.linesThrough = through;
+  });
+
+  /* -------------------------------------------------------------- themes */
+  var THEMES = {
+    hanji: {
+      id: 'hanji',
+      name: { ko: '한지', en: 'Hanji' },
+      sky: '#efe4cf', sky2: '#e3d3b6',
+      paper: '#f7efdd', paperEdge: '#e0cda9',
+      ink: '#3c3327', inkSoft: '#6d6151',
+      white: '#fdf6e6', whiteEdge: '#b99b6c', whiteRim: '#d9c39c',
+      black: '#3b3229', blackEdge: '#191510', blackRim: '#6b5b46',
+      accent: '#9c3b2e', accent2: '#2f5d50', gold: '#c19a4b',
+      grid: 'rgba(70,55,38,0.16)'
+    },
+    indigo: {
+      id: 'indigo',
+      name: { ko: '쪽빛', en: 'Indigo' },
+      sky: '#dde6ef', sky2: '#cbd9e8',
+      paper: '#f4f7fb', paperEdge: '#c6d4e4',
+      ink: '#22303f', inkSoft: '#4b6178',
+      white: '#ffffff', whiteEdge: '#9fb2c6', whiteRim: '#cdd9e6',
+      black: '#24303e', blackEdge: '#0f1720', blackRim: '#4a5b6d',
+      accent: '#a8402f', accent2: '#2f6d7a', gold: '#b7913f',
+      grid: 'rgba(38,56,76,0.14)'
+    },
+    dancheong: {
+      id: 'dancheong',
+      name: { ko: '단청', en: 'Dancheong' },
+      sky: '#efe1d6', sky2: '#e0c9bb',
+      paper: '#fbf1e4', paperEdge: '#dcc0a4',
+      ink: '#33251f', inkSoft: '#6a5347',
+      white: '#fff8ea', whiteEdge: '#bb9573', whiteRim: '#e0c8a8',
+      black: '#3a2723', blackEdge: '#1a100d', blackRim: '#6d4a3c',
+      accent: '#b5432f', accent2: '#2c6b58', gold: '#c8a04a',
+      grid: 'rgba(74,46,34,0.15)'
+    }
+  };
+
+  /* ------------------------------------------------------------ universe */
+  var UNIVERSE = [
+    { key: 'gonu', url: 'https://yongdonglee.itch.io/hanok-gonu', label: { ko: '고누놀이 (이 게임)', en: 'Gonu (this game)' } },
+    { key: 'yut', url: 'https://yongdonglee.itch.io/dalbit-yutnori', label: { ko: '달빛 윷놀이', en: 'Dalbit Yutnori' } },
+    { key: 'tuho', url: 'https://yongdonglee.itch.io/hanok-village-tuho', label: { ko: '한옥 마을 투호', en: 'Hanok Village Tuho' } },
+    { key: 'gonggi', url: 'https://yongdonglee.itch.io/hanok-gonggi', label: { ko: '한옥 마당 공기놀이', en: 'Hanok Gonggi' } },
+    { key: 'jegi', url: 'https://yongdonglee.itch.io/hanok-jegi', label: { ko: '한옥 마당 제기차기', en: 'Hanok Jegi' } },
+    { key: 'ddakji', url: 'https://yongdonglee.itch.io/hanok-ddakji', label: { ko: '한옥 마당 딱지치기', en: 'Hanok Ddakji' } },
+    { key: 'paengi', url: 'https://yongdonglee.itch.io/hanok-paengi', label: { ko: '한옥 마당 팽이치기', en: 'Hanok Paengi' } },
+    { key: 'biseok', url: 'https://yongdonglee.itch.io/hanok-biseok', label: { ko: '한옥 마당 비석치기', en: 'Hanok Biseok' } },
+    { key: 'chilgyo', url: 'https://yongdonglee.itch.io/hanok-chilgyo', label: { ko: '한옥 마당 칠교놀이', en: 'Hanok Chilgyo' } },
+    { key: 'audio', url: 'https://yongdonglee.itch.io/hanok-courtyard-audio', label: { ko: '한옥 마당 오디오 팩', en: 'Courtyard Audio Pack' } },
+    { key: 'gumroad', url: 'https://yongdonglee.gumroad.com', label: { ko: 'Gumroad 상점', en: 'Gumroad store' } },
+    { key: 'blog', url: 'https://richard-automation.blogspot.com', label: { ko: '업무 자동화 노트', en: 'Automation notes' } },
+    { key: 'tools', url: 'https://ydnhayla.github.io/paycheck-lab/', label: { ko: '생활 계산 도구', en: 'Everyday calculators' } }
+  ];
+
+  GONU.config = {
+    WHITE: WHITE, BLACK: BLACK, PEG: PEG,
+    VARIANTS: VARIANTS, ORDER: ORDER,
+    THEMES: THEMES, UNIVERSE: UNIVERSE,
+    STORAGE_KEY: 'hanok_gonu_v1',
+    VERSION: '1.0.0'
+  };
+})(window);
+
+</script>
+<script>
+/* ---- assets/js/i18n.js ---- */
+/* ==========================================================================
+   Hanok Courtyard Gonu — wording (Korean / English)
+   ========================================================================== */
+(function (root) {
+  'use strict';
+
+  var GONU = root.GONU = root.GONU || {};
+
+  var KO = {
+    'app.title': '한옥 마당 고누놀이',
+    'app.subtitle': 'Hanok Courtyard Gonu',
+    'ui.rules': '놀이 방법',
+    'ui.settings': '설정',
+    'ui.sound': '소리',
+    'ui.lang': 'English',
+    'ui.close': '닫기',
+    'ui.back': '돌아가기',
+    'ui.start': '놀이 시작',
+    'ui.newGame': '새 판',
+    'ui.undo': '무르기',
+    'ui.hint': '힌트',
+    'ui.quit': '그만두기',
+    'ui.confirm': '정말 그만둘까요?',
+    'ui.confirmYes': '그만두기',
+    'ui.confirmNo': '계속 두기',
+    'ui.theme': '바탕',
+    'ui.yes': '예',
+    'ui.no': '아니요',
+    'title.tagline': '마당에 앉아 한 판, 지혜를 겨루는 우리 놀이',
+    'title.play': '놀이 시작',
+    'title.rules': '놀이 방법 보기',
+    'title.variant': '말밭 고르기',
+    'title.mode': '두는 방식',
+    'title.mode.ai': '혼자 두기 (컴퓨터와)',
+    'title.mode.local': '둘이 두기 (한 기기에서)',
+    'title.level': '컴퓨터 실력',
+    'level.easy': '순함',
+    'level.normal': '보통',
+    'level.hard': '어려움',
+    'level.easy.desc': '수 읽기를 조금만 한다',
+    'level.normal.desc': '몇 수 앞을 내다본다',
+    'level.hard.desc': '깊이 읽고 함정을 놓는다',
+    'turn.me': '내 차례',
+    'turn.other': '상대 차례',
+    'turn.thinking': '컴퓨터가 읽는 중',
+    'turn.white': '청 말',
+    'turn.black': '흑 말',
+    'turn.p1': '청 말 차례',
+    'turn.p2': '흑 말 차례',
+    'turn.ph1': '내 말',
+    'turn.ph2': '상대 말',
+    'turn.place': '놓는 단계',
+    'turn.move': '옮기는 단계',
+    'panel.pieces': '남은 말',
+    'panel.captured': '따낸 말',
+    'panel.toPlace': '놓을 말',
+    'panel.moveNo': '수',
+    'panel.lastMove': '최근 수',
+    'panel.noMoves': '아직 없음',
+    'panel.peg': '말뚝',
+    'log.place': '놓기',
+    'log.move': '옮기기',
+    'log.capture': '따내기',
+    'msg.yourTurn': '말을 골라 옮기세요.',
+    'msg.place': '빈 교차점에 말을 놓으세요.',
+    'msg.selectPiece': '움직일 말을 고르세요.',
+    'msg.moveTo': '빛나는 자리로 옮기세요.',
+    'msg.capture': '따낼 상대 말을 고르세요.',
+    'msg.kkon': '꼰!',
+    'msg.captureMany': '{n}개의 꼰 — {n}개를 따냅니다',
+    'msg.trapped': '길이 막혔습니다.',
+    'msg.aiTurn': '컴퓨터가 두고 있습니다…',
+    'result.win': '이겼습니다',
+    'result.lose': '졌습니다',
+    'result.draw': '비겼습니다',
+    'result.winSub': '상대의 길을 모두 막았습니다.',
+    'result.winSubLine': '상대의 말이 둘만 남았습니다.',
+    'result.loseSub': '내 길이 막혔습니다. 한 수만 달랐어도…',
+    'result.loseSubLine': '상대가 꼰을 이어 갔습니다.',
+    'result.drawSub': '같은 자리가 되풀이되어 비겼습니다.',
+    'result.whiteWins': '청 말이 이겼습니다',
+    'result.blackWins': '흑 말이 이겼습니다',
+    'result.again': '한 판 더',
+    'result.change': '말밭 바꾸기',
+    'hint.none': '지금은 둘 곳이 없습니다.',
+    'hint.show': '여기를 두면 좋습니다.',
+    'hint.done': '무터 보기로 했습니다.',
+    'rules.controls': '조작',
+    'rules.controlsBody': '말을 눌러 고르고, 빛나는 자리를 눌러 옮깁니다. 한 번 더 누르면 고른 것이 풀립니다. Esc 는 그만두기, U 는 무르기, H 는 힌트, L 은 언어 전환입니다.',
+    'rules.name': '이름',
+    'rules.board': '말밭',
+    'rules.pieces': '말',
+    'rules.goal': '이기는 법',
+    'rules.first': '먼저 두는 쪽',
+    'rules.firstPerson': '청 말(나)',
+    'rules.pieceCount': '{n}개씩',
+    'settings.title': '설정',
+    'settings.sound': '소리',
+    'settings.soundOn': '켜짐',
+    'settings.soundOff': '꺼짐',
+    'settings.theme': '바탕색',
+    'settings.lang': '말',
+    'settings.stats': '두어 본 기록',
+    'settings.played': '판',
+    'settings.won': '이김',
+    'settings.reset': '기록 지우기',
+    'settings.resetDone': '기록을 지웠습니다.',
+    'board.you': '나',
+    'board.ai': '컴퓨터',
+    'board.p1': '청',
+    'board.p2': '흑',
+    'footer.universe': '한옥 마당 놀이 동산',
+    'footer.made': '직접 그린 판 · 직접 지은 소리',
+    'rotate': '가로로 돌리면 더 넓게 볼 수 있습니다.',
+    'sel.umul': '다섯 점, 말 둘씩. 우물 쪽은 건너가지 못하고, 상대의 두 말을 가두면 이깁니다.',
+    'sel.hobak': '둥근 마당에 말 셋씩. 진영을 나간 말은 돌아오지 못하고, 상대를 가두면 이깁니다.',
+    'sel.cham': '스물네 교차점에 말 열둘씩. 셋을 한 줄로 놓아 상대 말을 따냅니다.',
+    'rules.umul.body': [
+      '말밭은 네 귀퉁이와 가운데, 다섯 점입니다. 아래 변은 우물이라 그쪽으로는 건너가지 못합니다.',
+      '청 말은 왼쪽 두 귀퉁이에, 흑 말은 오른쪽 두 귀퉁이에 놓고 가운데를 비워 둔 채 시작합니다.',
+      '차례로 말 하나를 선을 따라 바로 옆 빈 점으로 한 칸 옮깁니다. 뛰어넘거나 따내는 수는 없습니다.',
+      '맨 처음 한 번만은 우물 옆에 선 말을 가운데로 보내지 못합니다. 그 수를 두면 상대가 그 자리에서 갇히기 때문입니다.',
+      '내 차례에 움직일 말이 없으면 집니다. 같은 자리가 세 번 되풀이되면 비깁니다.'
+    ],
+    'rules.hobak.body': [
+      '말밭은 둥근 마당(호박) 하나와 위아래에 붙은 진영 두 줄입니다. 청은 위, 흑은 아래 진영에서 시작합니다.',
+      '말 셋씩을 자기 진영에 놓고, 번갈아 하나를 선을 따라 한 칸 옮깁니다.',
+      '진영 안에서는 그 줄을 따라 움직이고, 가운데 점을 거쳐 마당으로 나갑니다.',
+      '진영을 나온 말은 다시 어느 진영으로도 들어가지 못합니다.',
+      '내 차례에 움직일 말이 하나도 없으면 집니다. 같은 자리가 세 번 되풀이되면 비깁니다.'
+    ],
+    'rules.cham.body': [
+      '말밭은 크기가 다른 세 사각형이 겹쳐 만드는 스물네 교차점입니다. 가로·세로·대각선으로 셋이 나란히 놓인 줄이 모두 스무 줄입니다.',
+      '말 열둘씩을 번갈아 빈 교차점에 하나씩 놓습니다. 세 개가 한 줄이 되면 「꼰」이라 하고 상대 말 하나를 따냅니다.',
+      '따낸 자리에는 말뚝(×)을 놓고, 그 자리에는 아무도 말을 놓지 못합니다.',
+      '스물네 교차점이 다 차면 말뚝을 치우고, 이제는 놓인 말을 한 칸씩 옮겨 다시 꼰을 만듭니다. 한 수로 두 줄이 되면 두 개, 세 줄이면 세 개를 땁니다.',
+      '상대의 말이 둘만 남으면 이기고, 내 차례에 옮길 말이 없어도 집니다. 쉰 수 동안 아무도 따내지 못하면 비깁니다.'
+    ]
+  };
+
+  var EN = {
+    'app.title': 'Hanok Courtyard Gonu',
+    'app.subtitle': '한옥 마당 고누놀이',
+    'ui.rules': 'How to play',
+    'ui.settings': 'Settings',
+    'ui.sound': 'Sound',
+    'ui.lang': '한국어',
+    'ui.close': 'Close',
+    'ui.back': 'Back',
+    'ui.start': 'Play',
+    'ui.newGame': 'New game',
+    'ui.undo': 'Undo',
+    'ui.hint': 'Hint',
+    'ui.quit': 'Quit',
+    'ui.confirm': 'Leave this game?',
+    'ui.confirmYes': 'Quit',
+    'ui.confirmNo': 'Keep playing',
+    'ui.theme': 'Theme',
+    'ui.yes': 'Yes',
+    'ui.no': 'No',
+    'title.tagline': 'Sit down in the courtyard and outwit your neighbour',
+    'title.play': 'Play',
+    'title.rules': 'How to play',
+    'title.variant': 'Choose a board',
+    'title.mode': 'Opponent',
+    'title.mode.ai': 'Play the computer',
+    'title.mode.local': 'Two players, one device',
+    'title.level': 'Computer strength',
+    'level.easy': 'Gentle',
+    'level.normal': 'Steady',
+    'level.hard': 'Sharp',
+    'level.easy.desc': 'Looks one move ahead',
+    'level.normal.desc': 'Sees a few moves',
+    'level.hard.desc': 'Reads deep and sets traps',
+    'turn.me': 'Your turn',
+    'turn.other': 'Their turn',
+    'turn.thinking': 'Computer is reading',
+    'turn.white': 'Light pieces',
+    'turn.black': 'Dark pieces',
+    'turn.p1': 'Light to move',
+    'turn.p2': 'Dark to move',
+    'turn.ph1': 'Your pieces',
+    'turn.ph2': 'Their pieces',
+    'turn.place': 'Placing',
+    'turn.move': 'Moving',
+    'panel.pieces': 'Pieces left',
+    'panel.captured': 'Captured',
+    'panel.toPlace': 'To place',
+    'panel.moveNo': 'Move',
+    'panel.lastMove': 'Last move',
+    'panel.noMoves': 'none yet',
+    'panel.peg': 'Pegs',
+    'log.place': 'place',
+    'log.move': 'move',
+    'log.capture': 'remove',
+    'msg.yourTurn': 'Pick a piece and move it.',
+    'msg.place': 'Place a piece on an empty point.',
+    'msg.selectPiece': 'Choose the piece to move.',
+    'msg.moveTo': 'Tap a glowing point to move.',
+    'msg.capture': 'Choose the piece to remove.',
+    'msg.kkon': 'Kkon!',
+    'msg.captureMany': '{n} lines — remove {n} pieces',
+    'msg.trapped': 'No road left.',
+    'msg.aiTurn': 'The computer is thinking…',
+    'result.win': 'You win',
+    'result.lose': 'You lose',
+    'result.draw': 'A draw',
+    'result.winSub': 'Every road of your opponent is blocked.',
+    'result.winSubLine': 'Your opponent is down to two pieces.',
+    'result.loseSub': 'Your own roads ran out. One move earlier…',
+    'result.loseSubLine': 'Your opponent kept making lines.',
+    'result.drawSub': 'The same position came round three times.',
+    'result.whiteWins': 'Light wins',
+    'result.blackWins': 'Dark wins',
+    'result.again': 'Play again',
+    'result.change': 'Change board',
+    'hint.none': 'There is nowhere to go.',
+    'hint.show': 'A good place to play.',
+    'hint.done': 'Hint used.',
+    'rules.controls': 'Controls',
+    'rules.controlsBody': 'Tap a piece to pick it up, then tap a glowing point to move. Tap it again to let go. Esc quits, U undoes, H hints, L switches language.',
+    'rules.name': 'Name',
+    'rules.board': 'Board',
+    'rules.pieces': 'Pieces',
+    'rules.goal': 'How to win',
+    'rules.first': 'First move',
+    'rules.firstPerson': 'Light (you)',
+    'rules.pieceCount': '{n} each',
+    'settings.title': 'Settings',
+    'settings.sound': 'Sound',
+    'settings.soundOn': 'On',
+    'settings.soundOff': 'Off',
+    'settings.theme': 'Theme',
+    'settings.lang': 'Language',
+    'settings.stats': 'Your record',
+    'settings.played': 'played',
+    'settings.won': 'won',
+    'settings.reset': 'Clear record',
+    'settings.resetDone': 'Record cleared.',
+    'board.you': 'You',
+    'board.ai': 'Computer',
+    'board.p1': 'Light',
+    'board.p2': 'Dark',
+    'footer.universe': 'The hanok courtyard playground',
+    'footer.made': 'Drawn and tuned by hand',
+    'rotate': 'Turn the device sideways for a wider view.',
+    'sel.umul': 'Five points, two pieces each. The well cannot be crossed; trap both enemy pieces to win.',
+    'sel.hobak': 'A round yard, three pieces each. A piece that leaves home never returns; block your opponent to win.',
+    'sel.cham': 'Twenty-four intersections, twelve pieces each. Three in a line captures an enemy piece.',
+    'rules.umul.body': [
+      'The board is five points: four corners and the centre. The lower side is the well, and nobody crosses it.',
+      'Light starts on the two left corners, dark on the two right corners, with the centre empty.',
+      'Players take turns stepping one piece to an adjacent empty point along a line. Nothing jumps and nothing is captured.',
+      'On that side\'s very first move only, the piece standing beside the well may not step into the centre — that move would trap the opponent at once.',
+      'The side with no legal move loses. Three repetitions of the same position is a draw.'
+    ],
+    'rules.hobak.body': [
+      'The board is one round yard with a home row above and below. Light starts in the upper row, dark in the lower.',
+      'Each side has three pieces in its own row and takes turns stepping one piece to an adjacent point.',
+      'Inside its row a piece walks along the row and leaves through the middle point into the yard.',
+      'A piece that has left its row can never enter either home row again.',
+      'The side with no legal move loses. Three repetitions of the same position is a draw.'
+    ],
+    'rules.cham.body': [
+      'Three nested squares make twenty-four intersections and twenty lines of three, running straight or diagonally.',
+      'Players take turns placing their twelve pieces on empty intersections. Three of your pieces in one line is a kkon: you remove one enemy piece.',
+      'The point it stood on is marked with a peg, and nobody may place there again.',
+      'When all twenty-four points are taken, the pegs come off and pieces move one point at a time, still making kkon. Two lines at once removes two pieces, three removes three.',
+      'You win when your opponent has only two pieces left; you lose if you have no legal move. Fifty moves without a capture is a draw.'
+    ]
+  };
+
+  var LANG = { ko: KO, en: EN };
+
+  var current = 'ko';
+
+  function detect() {
+    var saved = null;
+    try { saved = JSON.parse(root.localStorage.getItem(GONU.config.STORAGE_KEY) || '{}').lang; } catch (e) { saved = null; }
+    if (saved === 'ko' || saved === 'en') return saved;
+    var nav = (root.navigator && (root.navigator.language || root.navigator.userLanguage)) || 'ko';
+    return nav.toLowerCase().indexOf('ko') === 0 ? 'ko' : 'en';
+  }
+
+  GONU.i18n = {
+    init: function () { current = detect(); return current; },
+    get lang() { return current; },
+    set: function (lang) { if (LANG[lang]) current = lang; return current; },
+    toggle: function () { current = current === 'ko' ? 'en' : 'ko'; return current; },
+    t: function (key, vars) {
+      var table = LANG[current] || KO;
+      var text = table[key];
+      if (text === undefined) text = KO[key];
+      if (text === undefined) return key;
+      if (vars) {
+        Object.keys(vars).forEach(function (k) {
+          text = text.split('{' + k + '}').join(String(vars[k]));
+        });
+      }
+      return text;
+    },
+    list: function (key) {
+      var table = LANG[current] || KO;
+      var v = table[key] || KO[key] || [];
+      return Array.isArray(v) ? v.slice() : [String(v)];
+    },
+    pick: function (obj) {
+      if (obj === null || obj === undefined) return '';
+      if (typeof obj === 'string') return obj;
+      return obj[current] || obj.ko || obj.en || '';
+    }
+  };
+})(window);
+
+</script>
+<script>
+/* ---- assets/js/audio.js ---- */
+/* ==========================================================================
+   Hanok Courtyard Gonu — sound
+   Everything is synthesised in the browser with the Web Audio API: a buk
+   drum for a piece set down, a wooden tick for a step, janggu and
+   kkwaenggwari for a kkon, and a short pentatonic line when a round ends.
+   No audio files, no samples, nothing to license.
+   ========================================================================== */
+(function (root) {
+  'use strict';
+
+  var GONU = root.GONU = root.GONU || {};
+
+  var ctx = null, master = null, noise = null, muted = false, ready = false;
+
+  function ensure() {
+    if (ctx) {
+      if (ctx.state === 'suspended') ctx.resume();
+      return ctx;
+    }
+    var AC = root.AudioContext || root.webkitAudioContext;
+    if (!AC) return null;
+    try { ctx = new AC(); } catch (e) { ctx = null; return null; }
+    master = ctx.createGain();
+    master.gain.value = 0.55;
+    master.connect(ctx.destination);
+    /* one second of white noise reused by every percussive hit */
+    var len = Math.floor(ctx.sampleRate * 1.0);
+    noise = ctx.createBuffer(1, len, ctx.sampleRate);
+    var data = noise.getChannelData(0);
+    for (var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    ready = true;
+    return ctx;
+  }
+
+  function now() { return ctx ? ctx.currentTime : 0; }
+
+  function tone(opts) {
+    if (!ctx) return;
+    var t0 = now() + (opts.delay || 0);
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.type = opts.type || 'sine';
+    osc.frequency.setValueAtTime(opts.freq, t0);
+    if (opts.to) osc.frequency.exponentialRampToValueAtTime(Math.max(20, opts.to), t0 + (opts.dur || 0.2));
+    var peak = opts.gain === undefined ? 0.25 : opts.gain;
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.exponentialRampToValueAtTime(peak, t0 + (opts.attack || 0.006));
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + (opts.dur || 0.25));
+    var node = osc;
+    if (opts.filter) {
+      var f = ctx.createBiquadFilter();
+      f.type = opts.filter;
+      f.frequency.value = opts.cutoff || 1200;
+      f.Q.value = opts.q || 0.8;
+      node.connect(f);
+      node = f;
+    }
+    node.connect(gain);
+    gain.connect(master);
+    osc.start(t0);
+    osc.stop(t0 + (opts.dur || 0.25) + 0.05);
+  }
+
+  function hiss(opts) {
+    if (!ctx || !noise) return;
+    var t0 = now() + (opts.delay || 0);
+    var src = ctx.createBufferSource();
+    src.buffer = noise;
+    src.playbackRate.value = opts.rate || 1;
+    var f = ctx.createBiquadFilter();
+    f.type = opts.filter || 'bandpass';
+    f.frequency.setValueAtTime(opts.freq || 900, t0);
+    if (opts.to) f.frequency.exponentialRampToValueAtTime(Math.max(60, opts.to), t0 + (opts.dur || 0.12));
+    f.Q.value = opts.q || 1.2;
+    var gain = ctx.createGain();
+    var peak = opts.gain === undefined ? 0.18 : opts.gain;
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.exponentialRampToValueAtTime(peak, t0 + (opts.attack || 0.004));
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + (opts.dur || 0.12));
+    src.connect(f); f.connect(gain); gain.connect(master);
+    src.start(t0);
+    src.stop(t0 + (opts.dur || 0.12) + 0.05);
+  }
+
+  /* --------------------------------------------------------------- voices */
+  function buk(delay, gain) {
+    tone({ freq: 132, to: 62, dur: 0.42, gain: gain === undefined ? 0.5 : gain, type: 'sine', delay: delay });
+    hiss({ freq: 340, to: 120, dur: 0.12, gain: 0.1, delay: delay, filter: 'lowpass', q: 0.6 });
+  }
+
+  function janggu(delay) {
+    tone({ freq: 320, to: 180, dur: 0.11, gain: 0.24, type: 'triangle', delay: delay });
+    hiss({ freq: 1900, to: 900, dur: 0.06, gain: 0.09, delay: delay, q: 2.2 });
+  }
+
+  function kkwaenggwari(delay) {
+    tone({ freq: 1180, to: 1120, dur: 0.9, gain: 0.09, type: 'square', delay: delay, filter: 'bandpass', cutoff: 2400, q: 6 });
+    tone({ freq: 1745, to: 1690, dur: 0.75, gain: 0.06, type: 'sawtooth', delay: delay, filter: 'bandpass', cutoff: 3200, q: 7 });
+    hiss({ freq: 5200, to: 3800, dur: 0.32, gain: 0.05, delay: delay, q: 1.4 });
+  }
+
+  function woodClick(delay) {
+    hiss({ freq: 2100, to: 1400, dur: 0.07, gain: 0.14, delay: delay, q: 2.6 });
+    tone({ freq: 460, to: 300, dur: 0.06, gain: 0.1, type: 'triangle', delay: delay });
+  }
+
+  /* a short pentatonic phrase — 가야금 pluck, D E G A B */
+  function pluck(freq, delay, gain, dur) {
+    tone({ freq: freq, to: freq * 0.995, dur: dur || 0.7, gain: gain || 0.14, type: 'triangle', delay: delay, filter: 'lowpass', cutoff: 2600, q: 1.2 });
+    tone({ freq: freq * 2, to: freq * 1.99, dur: (dur || 0.7) * 0.5, gain: (gain || 0.14) * 0.35, type: 'sine', delay: delay });
+  }
+
+  var SCALE = [293.66, 329.63, 392.0, 440.0, 493.88, 587.33];
+
+  GONU.Audio = {
+    init: function () { ensure(); return ready; },
+    unlock: function () { var c = ensure(); if (c && c.state === 'suspended') c.resume(); },
+    isMuted: function () { return muted; },
+    setMuted: function (m) {
+      muted = !!m;
+      if (master) master.gain.value = muted ? 0 : 0.55;
+    },
+    place: function () { ensure(); if (muted) return; buk(0, 0.42); woodClick(0.01); },
+    step: function () { ensure(); if (muted) return; woodClick(0); janggu(0.02); },
+    kkon: function () {
+      ensure(); if (muted) return;
+      kkwaenggwari(0); buk(0, 0.5); janggu(0.09); janggu(0.17);
+    },
+    capture: function () { ensure(); if (muted) return; buk(0, 0.46); janggu(0.08); },
+    peg: function () { ensure(); if (muted) return; woodClick(0); hiss({ freq: 700, to: 300, dur: 0.14, gain: 0.12, filter: 'lowpass' }); },
+    ui: function () { ensure(); if (muted) return; hiss({ freq: 1500, to: 1100, dur: 0.05, gain: 0.06, q: 3 }); },
+    start: function () {
+      ensure(); if (muted) return;
+      buk(0, 0.5); kkwaenggwari(0.05);
+      pluck(SCALE[2], 0.08, 0.1, 0.6);
+    },
+    win: function () {
+      ensure(); if (muted) return;
+      var seq = [SCALE[0], SCALE[2], SCALE[3], SCALE[4], SCALE[5], SCALE[5] * 1.0];
+      for (var i = 0; i < seq.length; i++) pluck(seq[i], i * 0.11, 0.13, 0.8);
+      buk(0, 0.4); kkwaenggwari(0.62);
+    },
+    lose: function () {
+      ensure(); if (muted) return;
+      buk(0, 0.5);
+      pluck(SCALE[3], 0.14, 0.1, 0.9);
+      pluck(SCALE[1], 0.30, 0.1, 1.0);
+      pluck(SCALE[0] * 0.5, 0.46, 0.12, 1.4);
+    },
+    draw: function () {
+      ensure(); if (muted) return;
+      pluck(SCALE[2], 0, 0.1, 0.7); pluck(SCALE[2], 0.18, 0.08, 0.9); buk(0.36, 0.3);
+    }
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* ---- assets/js/engine.js ---- */
+/* ==========================================================================
+   Hanok Courtyard Gonu — rules engine
+   Pure data in, pure data out: a state is cloned before it is changed, so the
+   search in ai.js and the undo stack in the interface can both rely on it.
+   Three traditional boards share one engine:
+     trap   — Umul, Hobak: step one point, trap the opponent to win
+     line   — Cham: place twelve pieces, three in a line (kkon) captures
+   ========================================================================== */
+(function (root) {
+  'use strict';
+
+  var GONU = root.GONU = root.GONU || {};
+  var EMPTY = 0, WHITE = 1, BLACK = 2, PEG = 3;
+
+  function V(st) { return GONU.config.VARIANTS[st.variantId]; }
+  function opp(p) { return p === WHITE ? BLACK : WHITE; }
+
+  /* ---------------------------------------------------------------- setup */
+  function createGame(variantId, options) {
+    options = options || {};
+    var v = GONU.config.VARIANTS[variantId];
+    if (!v) throw new Error('unknown variant: ' + variantId);
+    var cells = v.points.map(function () { return EMPTY; });
+    (v.start[1] || []).forEach(function (p) { cells[p] = WHITE; });
+    (v.start[2] || []).forEach(function (p) { cells[p] = BLACK; });
+    var st = {
+      variantId: variantId,
+      cells: cells,
+      turn: WHITE,
+      phase: v.mode === 'line' ? 'place' : 'move',
+      placed: { 1: (v.start[1] || []).length, 2: (v.start[2] || []).length },
+      toPlace: { 1: 0, 2: 0 },
+      captures: { 1: 0, 2: 0 },
+      played: { 1: 0, 2: 0 },
+      pending: null,
+      moveCount: 0,
+      winner: 0,
+      reason: '',
+      last: null,
+      lastCapture: null,
+      flash: null
+    };
+    if (v.mode === 'line') {
+      st.toPlace = { 1: v.pieces, 2: v.pieces };
+      st.placed = { 1: 0, 2: 0 };
+    }
+    return st;
+  }
+
+  function clone(st) {
+    return {
+      variantId: st.variantId,
+      cells: st.cells.slice(),
+      turn: st.turn,
+      phase: st.phase,
+      placed: { 1: st.placed[1], 2: st.placed[2] },
+      toPlace: { 1: st.toPlace[1], 2: st.toPlace[2] },
+      captures: { 1: st.captures[1], 2: st.captures[2] },
+      played: { 1: st.played[1], 2: st.played[2] },
+      pending: st.pending ? {
+        player: st.pending.player, count: st.pending.count,
+        phase: st.pending.phase, lines: (st.pending.lines || []).slice()
+      } : null,
+      moveCount: st.moveCount,
+      winner: st.winner,
+      reason: st.reason,
+      last: st.last ? { type: st.last.type, from: st.last.from, to: st.last.to, at: st.last.at, player: st.last.player } : null,
+      lastCapture: st.lastCapture ? { at: st.lastCapture.at, player: st.lastCapture.player } : null,
+      flash: st.flash ? { at: st.flash.at, lines: (st.flash.lines || []).slice() } : null
+    };
+  }
+
+  /* ------------------------------------------------------------- counting */
+  function countPieces(st, color) {
+    var n = 0, c = st.cells;
+    for (var i = 0; i < c.length; i++) if (c[i] === color) n++;
+    return n;
+  }
+
+  function countEmpty(st) {
+    var n = 0, c = st.cells;
+    for (var i = 0; i < c.length; i++) if (c[i] === EMPTY) n++;
+    return n;
+  }
+
+  function countPegs(st) {
+    var n = 0, c = st.cells;
+    for (var i = 0; i < c.length; i++) if (c[i] === PEG) n++;
+    return n;
+  }
+
+  /* ------------------------------------------------------------ movements */
+  function homeRowOf(v, point) {
+    if (!v.homeRows) return 0;
+    if (v.homeRows[1].indexOf(point) >= 0) return 1;
+    if (v.homeRows[2].indexOf(point) >= 0) return 2;
+    return 0;
+  }
+
+  function canStep(st, v, from, to) {
+    /* a piece may enter a home row only while it stands in that same row */
+    var targetHome = homeRowOf(v, to);
+    if (targetHome && homeRowOf(v, from) !== targetHome) return false;
+
+    /* Umul: the piece beside the well may not enter the centre on that
+       side's very first move */
+    var ban = v.firstMoveBan && v.firstMoveBan[st.turn];
+    if (ban && st.played[st.turn] === 0 && ban.from === from && ban.to === to) return false;
+    return true;
+  }
+
+  function movesFrom(st, point) {
+    var v = V(st), out = [];
+    if (st.winner || st.pending) return out;
+    if (st.cells[point] !== st.turn) return out;
+    if (v.mode === 'line' && st.phase === 'place') return out;
+    var adj = v.adj[point];
+    for (var i = 0; i < adj.length; i++) {
+      var to = adj[i];
+      if (st.cells[to] !== EMPTY) continue;
+      if (!canStep(st, v, point, to)) continue;
+      out.push(to);
+    }
+    return out;
+  }
+
+  function linesAt(st, point, color) {
+    var v = V(st), out = [];
+    if (!v.linesThrough) return out;
+    var idx = v.linesThrough[point];
+    for (var i = 0; i < idx.length; i++) {
+      var line = v.lines[idx[i]], ok = true;
+      for (var j = 0; j < line.length; j++) {
+        if (st.cells[line[j]] !== color) { ok = false; break; }
+      }
+      if (ok) out.push(idx[i]);
+    }
+    return out;
+  }
+
+  /* --------------------------------------------------------- move listing */
+  function legalMoves(st) {
+    var v = V(st), moves = [], i, j;
+
+    if (st.winner) return moves;
+
+    if (st.pending) {
+      var target = opp(st.pending.player);
+      for (i = 0; i < st.cells.length; i++) {
+        if (st.cells[i] === target) moves.push({ type: 'capture', at: i });
+      }
+      return moves;
+    }
+
+    if (v.mode === 'line' && st.phase === 'place') {
+      for (i = 0; i < st.cells.length; i++) {
+        if (st.cells[i] === EMPTY) moves.push({ type: 'place', at: i });
+      }
+      return moves;
+    }
+
+    for (i = 0; i < st.cells.length; i++) {
+      if (st.cells[i] !== st.turn) continue;
+      var adj = v.adj[i];
+      for (j = 0; j < adj.length; j++) {
+        var to = adj[j];
+        if (st.cells[to] !== EMPTY) continue;
+        if (!canStep(st, v, i, to)) continue;
+        moves.push({ type: 'move', from: i, to: to });
+      }
+    }
+    return moves;
+  }
+
+  function hasMoves(st) {
+    var v = V(st), i, j;
+    if (st.winner) return false;
+    if (st.pending) {
+      for (i = 0; i < st.cells.length; i++) if (st.cells[i] === opp(st.pending.player)) return true;
+      return false;
+    }
+    if (v.mode === 'line' && st.phase === 'place') {
+      for (i = 0; i < st.cells.length; i++) if (st.cells[i] === EMPTY) return true;
+      return false;
+    }
+    for (i = 0; i < st.cells.length; i++) {
+      if (st.cells[i] !== st.turn) continue;
+      var adj = v.adj[i];
+      for (j = 0; j < adj.length; j++) {
+        var to = adj[j];
+        if (st.cells[to] === EMPTY && canStep(st, v, i, to)) return true;
+      }
+    }
+    return false;
+  }
+
+  /* ------------------------------------------------------------- applying */
+  function finish(st, winner, reason) {
+    st.winner = winner;
+    st.reason = reason || '';
+    st.pending = null;
+    return st;
+  }
+
+  function toMovingPhase(st) {
+    for (var i = 0; i < st.cells.length; i++) if (st.cells[i] === PEG) st.cells[i] = EMPTY;
+    st.phase = 'move';
+    if (countEmpty(st) === 0) {
+      /* nobody can move on a full board */
+      finish(st, -1, 'draw');
+      return true;
+    }
+    return false;
+  }
+
+  function afterMove(st) {
+    var v = V(st);
+    if (st.winner) return st;
+
+    /* the side that just moved is st.turn; hand over */
+    st.turn = opp(st.turn);
+    st.moveCount += 1;
+
+    if ((v.mode !== 'line' || st.phase === 'move') && countPieces(st, st.turn) === 0) {
+      return finish(st, opp(st.turn), 'wiped');
+    }
+
+    /* down to two pieces loses — but only once placing is over, because a
+       side has just its first pieces on the board while it places */
+    if (v.mode === 'line' && st.phase === 'move' && countPieces(st, st.turn) <= 2) {
+      return finish(st, opp(st.turn), 'pieces');
+    }
+
+    if (!hasMoves(st)) return finish(st, opp(st.turn), 'trapped');
+    return st;
+  }
+
+  function apply(st0, move) {
+    var st = clone(st0);
+    var v = V(st);
+    var me = st.turn;
+    st.flash = null;
+
+    if (move.type === 'place') {
+      if (st.cells[move.at] !== EMPTY) throw new Error('place on a taken point');
+      st.cells[move.at] = me;
+      st.placed[me] += 1;
+      st.played[me] += 1;
+      st.toPlace[me] = Math.max(0, st.toPlace[me] - 1);
+      st.last = { type: 'place', at: move.at, player: me };
+      var made = linesAt(st, move.at, me);
+      if (made.length) {
+        var targets = countPieces(st, opp(me));
+        var take = Math.min(made.length, targets);
+        st.flash = { at: move.at, lines: made };
+        if (take > 0) {
+          st.pending = { player: me, count: take, phase: 'place', lines: made };
+          return st;
+        }
+      }
+      if (countEmpty(st) === 0) toMovingPhase(st);
+      if (st.winner) return st;
+      return afterMove(st);
+    }
+
+    if (move.type === 'capture') {
+      if (!st.pending) throw new Error('capture without a kkon');
+      var who = st.pending.player;
+      if (st.cells[move.at] !== opp(who)) throw new Error('capture of a wrong piece');
+      st.cells[move.at] = st.pending.phase === 'place' ? PEG : EMPTY;
+      st.captures[who] += 1;
+      st.lastCapture = { at: move.at, player: who };
+      st.last = { type: 'capture', at: move.at, player: who };
+      st.pending.count -= 1;
+      st.pending.lines = [];
+      if (st.pending.count > 0) return st;
+
+      var wasPlace = st.pending.phase === 'place';
+      st.pending = null;
+      if (st.phase === 'move' && countPieces(st, opp(who)) <= 2) return finish(st, who, 'pieces');
+      if (wasPlace && countEmpty(st) === 0) {
+        if (toMovingPhase(st)) return st;
+      }
+      return afterMove(st);
+    }
+
+    if (move.type === 'move') {
+      if (st.cells[move.from] !== me) throw new Error('move of a foreign piece');
+      if (st.cells[move.to] !== EMPTY) throw new Error('move onto a taken point');
+      if (v.adj[move.from].indexOf(move.to) < 0) throw new Error('move off the lines');
+      if (!canStep(st, v, move.from, move.to)) throw new Error('move not allowed here');
+      st.cells[move.to] = me;
+      st.cells[move.from] = EMPTY;
+      st.played[me] += 1;
+      st.last = { type: 'move', from: move.from, to: move.to, player: me };
+      if (v.mode === 'line') {
+        var lines = linesAt(st, move.to, me);
+        if (lines.length) {
+          var n = Math.min(lines.length, countPieces(st, opp(me)));
+          st.flash = { at: move.to, lines: lines };
+          if (n > 0) {
+            st.pending = { player: me, count: n, phase: 'move', lines: lines };
+            return st;
+          }
+        }
+      }
+      return afterMove(st);
+    }
+
+    throw new Error('unknown move type: ' + move.type);
+  }
+
+  /* ------------------------------------------------------------- utilities */
+  function pieceKey(p) {
+    return p === null || p === undefined ? '-' : (String(p));
+  }
+
+  function stateKey(st) {
+    return st.variantId + '|' + st.cells.join('') + '|' + st.turn + '|' + st.phase +
+      '|' + (st.pending ? 'p' + st.pending.player + st.pending.count : '-');
+  }
+
+  /* a readable list of moves for the log and the tests */
+  function describe(st, move) {
+    if (move.type === 'place') return 'place ' + move.at;
+    if (move.type === 'capture') return 'capture ' + move.at;
+    return 'move ' + move.from + '>' + move.to;
+  }
+
+  GONU.Engine = {
+    EMPTY: EMPTY, WHITE: WHITE, BLACK: BLACK, PEG: PEG,
+    opp: opp,
+    createGame: createGame,
+    clone: clone,
+    legalMoves: legalMoves,
+    hasMoves: hasMoves,
+    movesFrom: movesFrom,
+    apply: apply,
+    isOver: function (st) { return st.winner !== 0; },
+    countPieces: countPieces,
+    countEmpty: countEmpty,
+    countPegs: countPegs,
+    linesAt: linesAt,
+    homeRowOf: homeRowOf,
+    stateKey: stateKey,
+    describe: describe,
+    pieceKey: pieceKey
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* ---- assets/js/ai.js ---- */
+/* ==========================================================================
+   Hanok Courtyard Gonu — the opponent
+   A negamax search with alpha-beta pruning. It reads the position the way a
+   gonu player does: count the pieces, count the roads left open, and weigh
+   the lines that are two pieces away from a kkon. Deeper settings read more
+   moves and are bounded so a phone never hangs.
+   ========================================================================== */
+(function (root) {
+  'use strict';
+
+  var GONU = root.GONU = root.GONU || {};
+  var E = GONU.Engine;
+  var WHITE = 1, BLACK = 2, EMPTY = 0, PEG = 3;
+
+  var WIN = 1e7;
+
+  var DEPTH = {
+    umul: { easy: 2, normal: 10, hard: 26 },
+    hobak: { easy: 2, normal: 7, hard: 13 },
+    cham: { easy: 1, normal: 3, hard: 4 }
+  };
+  var NODE_CAP = {
+    umul: 200000, hobak: 160000, cham: 90000
+  };
+  var TIME_CAP = { easy: 120, normal: 500, hard: 1600 };
+
+  function variantOf(st) { return GONU.config.VARIANTS[st.variantId]; }
+
+  /* ------------------------------------------------------------ features */
+  function lineScore(st, v, me) {
+    var score = 0, foe = E.opp(me);
+    for (var i = 0; i < v.lines.length; i++) {
+      var line = v.lines[i], mine = 0, theirs = 0, dead = false;
+      for (var j = 0; j < 3; j++) {
+        var c = st.cells[line[j]];
+        if (c === me) mine++;
+        else if (c === foe) theirs++;
+        else if (c === PEG) dead = true;
+      }
+      if (dead || theirs > 0) { if (mine > 0 && theirs > 0) score += 0; continue; }
+      if (mine === 2) score += 16;
+      else if (mine === 1) score += 3;
+    }
+    return score;
+  }
+
+  function openRoads(st, v, color) {
+    var total = 0;
+    for (var i = 0; i < st.cells.length; i++) {
+      if (st.cells[i] !== color) continue;
+      var adj = v.adj[i];
+      for (var j = 0; j < adj.length; j++) {
+        var to = adj[j];
+        if (st.cells[to] !== EMPTY) continue;
+        var home = v.homeRows ? E.homeRowOf(v, to) : 0;
+        if (home && E.homeRowOf(v, i) !== home) continue;
+        total++;
+      }
+    }
+    return total;
+  }
+
+  function stuckPieces(st, v, color) {
+    var stuck = 0;
+    for (var i = 0; i < st.cells.length; i++) {
+      if (st.cells[i] !== color) continue;
+      var adj = v.adj[i], free = 0;
+      for (var j = 0; j < adj.length; j++) {
+        var to = adj[j];
+        if (st.cells[to] !== EMPTY) continue;
+        var home = v.homeRows ? E.homeRowOf(v, to) : 0;
+        if (home && E.homeRowOf(v, i) !== home) continue;
+        free++;
+      }
+      if (free === 0) stuck++;
+    }
+    return stuck;
+  }
+
+  function evaluate(st, me) {
+    var v = variantOf(st), foe = E.opp(me), score = 0;
+
+    if (v.mode === 'line') {
+      score += (E.countPieces(st, me) - E.countPieces(st, foe)) * 120;
+      score += lineScore(st, v, me);
+      /* with the pegs gone the board is all about contact and mobility */
+      score += (openRoads(st, v, me) - openRoads(st, v, foe)) * 6;
+      if (st.phase === 'move') {
+        score -= stuckPieces(st, v, me) * 22;
+        score += stuckPieces(st, v, foe) * 22;
+      }
+    } else {
+      var mine = openRoads(st, v, me), theirs = openRoads(st, v, foe);
+      score += (mine - theirs) * 18;
+      score -= stuckPieces(st, v, me) * 26;
+      score += stuckPieces(st, v, foe) * 26;
+      /* in the trap games the neck of the board matters: a piece with two
+         roads is worth more than one with one */
+      score += mine * 3 - theirs * 3;
+    }
+    /* the side to move is a tempo ahead */
+    if (st.turn === me) score += 6; else score -= 6;
+    return score;
+  }
+
+  /* ------------------------------------------------------------- ordering */
+  function orderMoves(st, moves) {
+    var v = variantOf(st), scored = [];
+    for (var i = 0; i < moves.length; i++) {
+      var m = moves[i], s = 0;
+      if (m.type === 'capture') {
+        s = 1000;
+        /* taking a piece on a line the opponent was building is best */
+        if (v.mode === 'line' && v.linesThrough) {
+          var idx = v.linesThrough[m.at];
+          for (var k = 0; k < idx.length; k++) {
+            var line = v.lines[idx[k]], mine = 0;
+            for (var j = 0; j < 3; j++) if (st.cells[line[j]] === st.pending.player) mine++;
+            if (mine === 2) s += 60;
+          }
+        }
+      } else if (m.type === 'place') {
+        if (v.linesThrough) s += v.linesThrough[m.at].length * 6;
+        var adj = v.adj[m.at];
+        for (var a = 0; a < adj.length; a++) {
+          if (st.cells[adj[a]] === st.turn) s += 4;
+          else if (st.cells[adj[a]] === E.opp(st.turn)) s += 1;
+        }
+      } else {
+        if (v.linesThrough) s += v.linesThrough[m.to].length * 3;
+        var adj2 = v.adj[m.to];
+        for (var b = 0; b < adj2.length; b++) {
+          if (st.cells[adj2[b]] === E.opp(st.turn)) s += 2;
+        }
+      }
+      scored.push({ m: m, s: s });
+    }
+    scored.sort(function (a, b) { return b.s - a.s; });
+    return scored.map(function (x) { return x.m; });
+  }
+
+  /* -------------------------------------------------------------- search */
+  function makeSearch(level, variantId) {
+    var deadline = Date.now() + (TIME_CAP[level] || 500);
+    return {
+      nodes: 0,
+      cap: NODE_CAP[variantId] || 100000,
+      out: function () {
+        this.nodes++;
+        if (this.nodes > this.cap) return true;
+        if ((this.nodes & 511) === 0 && Date.now() > deadline) return true;
+        return false;
+      }
+    };
+  }
+
+  function negamax(st, depth, alpha, beta, me, ply, ctx) {
+    if (st.winner) {
+      if (st.winner === -1) return 0;
+      return st.winner === me ? WIN - ply * 100 : -WIN + ply * 100;
+    }
+    if (depth <= 0 || ctx.out()) return evaluate(st, me);
+
+    var moves = E.legalMoves(st);
+    if (!moves.length) return st.turn === me ? -WIN + ply * 100 : WIN - ply * 100;
+
+    moves = orderMoves(st, moves);
+    var best = -Infinity;
+    for (var i = 0; i < moves.length; i++) {
+      var next = E.apply(st, moves[i]);
+      var score = -negamax(next, depth - 1, -beta, -alpha, E.opp(me), ply + 1, ctx);
+      if (score > best) best = score;
+      if (best > alpha) alpha = best;
+      if (alpha >= beta) break;
+      if (ctx.nodes > ctx.cap) break;
+    }
+    return best;
+  }
+
+  function bestMove(st, level) {
+    level = level || 'normal';
+    if (st.winner || st.pending) {
+      /* a kkon waiting for a choice: pick the target by a quick look */
+    }
+    var moves = E.legalMoves(st);
+    if (!moves.length) return null;
+    if (moves.length === 1) return moves[0];
+
+    var me = st.turn;
+    var depth = (DEPTH[st.variantId] || DEPTH.umul)[level] || 4;
+    var ctx = makeSearch(level, st.variantId);
+    var ordered = orderMoves(st, moves);
+    var scored = [];
+    var alpha = -Infinity;
+
+    for (var i = 0; i < ordered.length; i++) {
+      var next = E.apply(st, ordered[i]);
+      var score = -negamax(next, depth - 1, -Infinity, -alpha, E.opp(me), 1, ctx);
+      scored.push({ move: ordered[i], score: score });
+      if (score > alpha) alpha = score;
+      if (ctx.nodes > ctx.cap) break;
+    }
+
+    scored.sort(function (a, b) { return b.score - a.score; });
+
+    if (level === 'easy') {
+      /* gentler: sometimes a reasonable move instead of the best one */
+      var pool = scored.filter(function (s) { return s.score >= scored[0].score - 80; });
+      if (pool.length > 1 && Math.random() < 0.45) {
+        return pool[Math.floor(Math.random() * pool.length)].move;
+      }
+    } else if (level === 'normal') {
+      var near = scored.filter(function (s) { return s.score >= scored[0].score - 15; });
+      if (near.length > 1 && Math.random() < 0.18) {
+        return near[Math.floor(Math.random() * near.length)].move;
+      }
+    }
+    return scored[0].move;
+  }
+
+  /* a short read used for the hint button */
+  function hint(st, level) {
+    return bestMove(st, level || 'normal');
+  }
+
+  GONU.AI = {
+    bestMove: bestMove,
+    hint: hint,
+    evaluate: evaluate,
+    DEPTH: DEPTH
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* ---- assets/js/render.js ---- */
+/* ==========================================================================
+   Hanok Courtyard Gonu — the board on screen
+   Canvas 2D only: hanji paper, ink lines, wooden pieces, a small red seal.
+   Every mark is drawn by this file; there are no images or fonts to load.
+   ========================================================================== */
+(function (root) {
+  'use strict';
+
+  var GONU = root.GONU = root.GONU || {};
+  var EMPTY = 0, WHITE = 1, BLACK = 2, PEG = 3;
+
+  var canvas = null, ctx = null;
+  var dpr = 1, width = 0, height = 0, scale = 1, ox = 0, oy = 0;
+  var paper = null;
+  var fonts = '"Noto Serif CJK KR","Nanum Myeongjo","Apple SD Gothic Neo","Malgun Gothic",serif';
+
+  function setupPaper() {
+    var size = 256;
+    paper = document.createElement('canvas');
+    paper.width = paper.height = size;
+    var p = paper.getContext('2d');
+    p.fillStyle = '#ffffff';
+    p.fillRect(0, 0, size, size);
+    /* fibres */
+    for (var i = 0; i < 240; i++) {
+      var x = Math.random() * size, y = Math.random() * size;
+      var len = 4 + Math.random() * 16, a = Math.random() * Math.PI;
+      p.strokeStyle = 'rgba(150,130,100,' + (0.03 + Math.random() * 0.05) + ')';
+      p.lineWidth = 0.7 + Math.random() * 0.8;
+      p.beginPath();
+      p.moveTo(x, y);
+      p.lineTo(x + Math.cos(a) * len, y + Math.sin(a) * len);
+      p.stroke();
+    }
+    /* specks */
+    for (var j = 0; j < 160; j++) {
+      p.fillStyle = 'rgba(120,100,70,' + (0.02 + Math.random() * 0.05) + ')';
+      p.beginPath();
+      p.arc(Math.random() * size, Math.random() * size, 0.4 + Math.random() * 1.2, 0, Math.PI * 2);
+      p.fill();
+    }
+  }
+
+  function init(el) {
+    canvas = el;
+    ctx = canvas.getContext('2d');
+    if (!paper) setupPaper();
+  }
+
+  function resize() {
+    if (!canvas) return;
+    var rect = canvas.getBoundingClientRect();
+    var cssW = Math.max(120, rect.width);
+    var cssH = Math.max(120, rect.height);
+    dpr = Math.min(2.5, root.devicePixelRatio || 1);
+    canvas.width = Math.round(cssW * dpr);
+    canvas.height = Math.round(cssH * dpr);
+    width = cssW;
+    height = cssH;
+    var pad = Math.min(cssW, cssH) * 0.035;
+    var size = Math.min(cssW - pad * 2, cssH - pad * 2);
+    scale = size / 1000;
+    ox = (cssW - size) / 2;
+    oy = (cssH - size) / 2;
+  }
+
+  function P(x, y) { return { x: ox + x * scale, y: oy + y * scale }; }
+  function S(n) { return n * scale; }
+
+  /* ------------------------------------------------------------ helpers */
+  function roundRect(c, x, y, w, h, r) {
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+  }
+
+  function inkLine(c, a, b, color, w, alpha) {
+    var pa = P(a.x, a.y), pb = P(b.x, b.y);
+    c.save();
+    c.globalAlpha = alpha === undefined ? 1 : alpha;
+    c.strokeStyle = color;
+    c.lineWidth = S(w);
+    c.lineCap = 'round';
+    c.beginPath();
+    c.moveTo(pa.x, pa.y);
+    c.lineTo(pb.x, pb.y);
+    c.stroke();
+    c.restore();
+  }
+
+  /* ------------------------------------------------------------- drawing */
+  function drawScene(view) {
+    var c = ctx, t = view.theme, v = view.variant;
+
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.clearRect(0, 0, width, height);
+
+    /* the sky wash behind the mat — skipped when the page supplies its own */
+    if (!view.flat) {
+      var g = c.createLinearGradient(0, 0, 0, height);
+      g.addColorStop(0, t.sky);
+      g.addColorStop(1, t.sky2);
+      c.fillStyle = g;
+      c.fillRect(0, 0, width, height);
+
+      /* a soft window of light */
+      var rl = c.createRadialGradient(width * 0.28, height * 0.12, 0, width * 0.28, height * 0.12, Math.max(width, height) * 0.9);
+      rl.addColorStop(0, 'rgba(255,255,255,0.30)');
+      rl.addColorStop(1, 'rgba(255,255,255,0)');
+      c.fillStyle = rl;
+      c.fillRect(0, 0, width, height);
+    }
+
+    /* the paper mat */
+    var mx = P(58, 58).x, my = P(58, 58).y, ms = S(884);
+    c.save();
+    c.shadowColor = 'rgba(60,45,25,0.24)';
+    c.shadowBlur = S(18);
+    c.shadowOffsetY = S(7);
+    roundRect(c, mx, my, ms, ms, S(20));
+    c.fillStyle = t.paper;
+    c.fill();
+    c.restore();
+
+    /* hanji texture over the mat */
+    var pat = c.createPattern(paper, 'repeat');
+    c.save();
+    roundRect(c, mx, my, ms, ms, S(20));
+    c.clip();
+    c.globalAlpha = 0.7;
+    c.fillStyle = pat;
+    c.fillRect(mx, my, ms, ms);
+    /* a warm wash and a gentle vignette so the paper does not read as white */
+    var warm = c.createLinearGradient(mx, my, mx, my + ms);
+    warm.addColorStop(0, 'rgba(255,246,226,0.18)');
+    warm.addColorStop(0.5, 'rgba(236,214,176,0.16)');
+    warm.addColorStop(1, 'rgba(196,164,116,0.30)');
+    c.globalAlpha = 1;
+    c.fillStyle = warm;
+    c.fillRect(mx, my, ms, ms);
+    var vig = c.createRadialGradient(mx + ms / 2, my + ms / 2, ms * 0.3, mx + ms / 2, my + ms / 2, ms * 0.78);
+    vig.addColorStop(0, 'rgba(120,95,60,0)');
+    vig.addColorStop(1, 'rgba(120,95,60,0.16)');
+    c.fillStyle = vig;
+    c.fillRect(mx, my, ms, ms);
+    c.restore();
+
+    /* a light wooden rim, mitred at the corners */
+    c.save();
+    roundRect(c, mx, my, ms, ms, S(20));
+    var wood = c.createLinearGradient(mx, my, mx + ms, my + ms);
+    wood.addColorStop(0, '#d8b283');
+    wood.addColorStop(0.42, '#b8916a');
+    wood.addColorStop(0.62, '#c9a273');
+    wood.addColorStop(1, '#9c7a55');
+    c.strokeStyle = wood;
+    c.lineWidth = S(16);
+    c.stroke();
+    c.strokeStyle = 'rgba(70,48,28,0.35)';
+    c.lineWidth = S(1.4);
+    roundRect(c, mx - S(8), my - S(8), ms + S(16), ms + S(16), S(24));
+    c.stroke();
+    roundRect(c, mx + S(8), my + S(8), ms - S(16), ms - S(16), S(14));
+    c.stroke();
+    c.restore();
+
+    /* double frame and dancheong corners */
+    c.save();
+    roundRect(c, mx, my, ms, ms, S(20));
+    c.strokeStyle = t.paperEdge;
+    c.lineWidth = S(3);
+    c.stroke();
+    c.strokeStyle = 'rgba(0,0,0,0.06)';
+    c.lineWidth = S(1.2);
+    roundRect(c, mx + S(12), my + S(12), ms - S(24), ms - S(24), S(14));
+    c.stroke();
+    c.restore();
+
+    drawCorners(c, t, mx, my, ms);
+
+    /* the board itself */
+    drawBoard(c, t, v, view);
+
+    /* points */
+    drawPoints(c, t, v, view);
+
+    /* pieces and markers */
+    drawPieces(c, t, v, view);
+    drawMarkers(c, t, v, view);
+  }
+
+  function drawCorners(c, t, x, y, s) {
+    var pad = S(28), size = S(34);
+    var spots = [[x + pad, y + pad, 1, 1], [x + s - pad, y + pad, -1, 1],
+                 [x + pad, y + s - pad, 1, -1], [x + s - pad, y + s - pad, -1, -1]];
+    for (var i = 0; i < spots.length; i++) {
+      var sx = spots[i][0], sy = spots[i][1], dx = spots[i][2], dy = spots[i][3];
+      c.save();
+      c.globalAlpha = 0.5;
+      c.strokeStyle = t.accent2;
+      c.lineWidth = S(2.2);
+      c.beginPath();
+      c.moveTo(sx, sy + dy * size);
+      c.lineTo(sx, sy);
+      c.lineTo(sx + dx * size, sy);
+      c.stroke();
+      c.fillStyle = t.accent;
+      c.globalAlpha = 0.35;
+      c.beginPath();
+      c.arc(sx + dx * S(11), sy + dy * S(11), S(3.4), 0, Math.PI * 2);
+      c.fill();
+      c.restore();
+    }
+  }
+
+  function drawBoard(c, t, v, view) {
+    var i;
+    if (v.shape.kind === 'square') {
+      var p0 = v.points[0], p1 = v.points[1], p2 = v.points[2], p3 = v.points[3];
+      /* top, left and right sides — the bottom is the well */
+      inkLine(c, p0, p1, t.ink, 3.4, 0.9);
+      inkLine(c, p0, p2, t.ink, 3.4, 0.9);
+      inkLine(c, p1, p3, t.ink, 3.4, 0.9);
+      /* the two diagonals run to the centre */
+      inkLine(c, p0, v.points[4], t.ink, 3.2, 0.85);
+      inkLine(c, p1, v.points[4], t.ink, 3.2, 0.85);
+      inkLine(c, p2, v.points[4], t.ink, 3.2, 0.85);
+      inkLine(c, p3, v.points[4], t.ink, 3.2, 0.85);
+      /* the well: the lower side of the square dips into a stone bucket,
+         which is why nobody crosses it */
+      var w = v.shape.well;
+      var wa = P(w.cx - w.half, w.cy), wb = P(w.cx + w.half, w.cy);
+      var wdeep = P(w.cx, w.cy + w.dip);
+      c.save();
+      c.beginPath();
+      c.moveTo(wa.x, wa.y);
+      c.bezierCurveTo(wa.x + S(120), wdeep.y, wb.x - S(120), wdeep.y, wb.x, wb.y);
+      c.closePath();
+      var wg = c.createLinearGradient(0, wa.y, 0, wdeep.y);
+      wg.addColorStop(0, 'rgba(74,96,102,0.06)');
+      wg.addColorStop(1, 'rgba(52,76,84,0.22)');
+      c.fillStyle = wg;
+      c.fill();
+      c.restore();
+
+      c.save();
+      c.strokeStyle = t.ink;
+      c.lineWidth = S(3.2);
+      c.lineCap = 'round';
+      c.beginPath();
+      c.moveTo(wa.x, wa.y);
+      c.bezierCurveTo(wa.x + S(120), wdeep.y, wb.x - S(120), wdeep.y, wb.x, wb.y);
+      c.stroke();
+      /* ripples in the water */
+      c.strokeStyle = 'rgba(255,255,255,0.55)';
+      c.lineWidth = S(1.6);
+      for (var r2 = 0; r2 < 2; r2++) {
+        c.beginPath();
+        c.ellipse(P(w.cx, w.cy + w.dip * 0.52).x, P(w.cx, w.cy + w.dip * 0.52).y,
+          S(58 - r2 * 22), S(11 - r2 * 4), 0, 0, Math.PI * 2);
+        c.stroke();
+      }
+      c.restore();
+    } else if (v.shape.kind === 'circle') {
+      var sh = v.shape;
+      var cc = P(sh.cx, sh.cy), cr = S(sh.r);
+      /* home rows first, as paper strips */
+      [1, 2].forEach(function (side) {
+        var row = v.homeRows[side];
+        var a = P(v.points[row[0]].x, v.points[row[0]].y);
+        var b = P(v.points[row[2]].x, v.points[row[2]].y);
+        var hh = S(74);
+        c.save();
+        c.globalAlpha = 0.5;
+        roundRect(c, a.x - S(56), a.y - hh / 2, (b.x - a.x) + S(112), hh, S(14));
+        c.fillStyle = side === 1 ? 'rgba(196,160,96,0.16)' : 'rgba(60,50,40,0.10)';
+        c.fill();
+        c.strokeStyle = 'rgba(90,70,45,0.22)';
+        c.setLineDash([S(5), S(6)]);
+        c.lineWidth = S(1.6);
+        c.stroke();
+        c.restore();
+      });
+      /* the ring and the cross */
+      c.save();
+      c.strokeStyle = t.ink;
+      c.globalAlpha = 0.9;
+      c.lineWidth = S(3.4);
+      c.beginPath();
+      c.arc(cc.x, cc.y, cr, 0, Math.PI * 2);
+      c.stroke();
+      c.restore();
+      inkLine(c, v.points[0], v.points[2], t.ink, 3.2, 0.85);
+      inkLine(c, v.points[1], v.points[3], t.ink, 3.2, 0.85);
+      inkLine(c, v.points[0], v.points[6], t.ink, 3.0, 0.8);
+      inkLine(c, v.points[2], v.points[9], t.ink, 3.0, 0.8);
+      inkLine(c, v.points[5], v.points[7], t.ink, 2.6, 0.7);
+      inkLine(c, v.points[8], v.points[10], t.ink, 2.6, 0.7);
+    } else {
+      /* Cham: three squares, four spokes, four diagonals */
+      var rings = v.shape.rings;
+      for (var r = 0; r < rings.length; r++) {
+        var h = rings[r];
+        var tl = P(500 - h, 500 - h), br = P(500 + h, 500 + h);
+        c.save();
+        c.strokeStyle = t.ink;
+        c.globalAlpha = 0.88;
+        c.lineWidth = S(r === 0 ? 3.4 : 2.9);
+        c.strokeRect(tl.x, tl.y, br.x - tl.x, br.y - tl.y);
+        c.restore();
+      }
+      for (var s = 0; s < 4; s++) {
+        var a2 = v.points[[1, 3, 5, 7][s]];
+        var b2 = v.points[[17, 19, 21, 23][s]];
+        inkLine(c, a2, b2, t.ink, 2.6, 0.8);
+      }
+      for (var d = 0; d < 4; d++) {
+        var a3 = v.points[[0, 2, 4, 6][d]];
+        var b3 = v.points[[16, 18, 20, 22][d]];
+        inkLine(c, a3, b3, t.ink, 2.2, 0.55);
+      }
+    }
+  }
+
+  function drawPoints(c, t, v, view) {
+    var r = v.mode === 'line' ? 6.5 : 8;
+    for (var i = 0; i < v.points.length; i++) {
+      var p = P(v.points[i].x, v.points[i].y);
+      c.save();
+      c.fillStyle = t.ink;
+      c.globalAlpha = 0.72;
+      c.beginPath();
+      c.arc(p.x, p.y, S(r), 0, Math.PI * 2);
+      c.fill();
+      c.restore();
+    }
+  }
+
+  function pieceRadius(v) { return v.mode === 'line' ? 33 : 44; }
+
+  function drawPiece(c, t, v, x, y, color, opts) {
+    opts = opts || {};
+    var r = S(pieceRadius(v)) * (opts.scale || 1);
+    var p = P(x, y);
+    var light = color === WHITE;
+    var base = light ? t.white : t.black;
+    var edge = light ? t.whiteEdge : t.blackEdge;
+    c.save();
+    if (opts.alpha !== undefined) c.globalAlpha = opts.alpha;
+    c.shadowColor = 'rgba(40,28,16,0.35)';
+    c.shadowBlur = S(7);
+    c.shadowOffsetY = S(3.5);
+    var g = c.createRadialGradient(p.x - r * 0.32, p.y - r * 0.36, r * 0.15, p.x, p.y, r);
+    g.addColorStop(0, light ? '#fffdf4' : '#57493c');
+    g.addColorStop(0.55, base);
+    g.addColorStop(1, light ? t.whiteRim : t.blackRim);
+    c.beginPath();
+    c.arc(p.x, p.y, r, 0, Math.PI * 2);
+    c.fillStyle = g;
+    c.fill();
+    c.restore();
+
+    c.save();
+    if (opts.alpha !== undefined) c.globalAlpha = opts.alpha;
+    c.beginPath();
+    c.arc(p.x, p.y, r, 0, Math.PI * 2);
+    c.strokeStyle = edge;
+    c.lineWidth = S(2.2);
+    c.stroke();
+    /* a ring on the face, like a turned wooden disc */
+    c.beginPath();
+    c.arc(p.x, p.y, r * 0.58, 0, Math.PI * 2);
+    c.strokeStyle = light ? 'rgba(150,120,80,0.20)' : 'rgba(240,225,200,0.13)';
+    c.lineWidth = S(1.2);
+    c.stroke();
+    /* a soft highlight */
+    c.beginPath();
+    c.arc(p.x - r * 0.26, p.y - r * 0.3, r * 0.26, Math.PI * 0.85, Math.PI * 1.75);
+    c.strokeStyle = light ? 'rgba(255,255,255,0.75)' : 'rgba(255,248,235,0.30)';
+    c.lineWidth = S(2.4);
+    c.stroke();
+    c.restore();
+  }
+
+  function drawPeg(c, t, v, x, y) {
+    var p = P(x, y), r = S(pieceRadius(v)) * 0.8;
+    c.save();
+    c.beginPath();
+    c.arc(p.x, p.y, r, 0, Math.PI * 2);
+    c.fillStyle = 'rgba(116,94,64,0.14)';
+    c.fill();
+    c.strokeStyle = 'rgba(116,94,64,0.45)';
+    c.lineWidth = S(1.8);
+    c.setLineDash([S(4), S(5)]);
+    c.stroke();
+    c.setLineDash([]);
+    c.strokeStyle = 'rgba(116,94,64,0.72)';
+    c.lineWidth = S(3);
+    c.lineCap = 'round';
+    c.beginPath();
+    c.moveTo(p.x - r * 0.42, p.y - r * 0.42);
+    c.lineTo(p.x + r * 0.42, p.y + r * 0.42);
+    c.moveTo(p.x + r * 0.42, p.y - r * 0.42);
+    c.lineTo(p.x - r * 0.42, p.y + r * 0.42);
+    c.stroke();
+    c.restore();
+  }
+
+  function drawPieces(c, t, v, view) {
+    var now = view.now || 0;
+    var anim = view.anim;
+    var i, cell, pt;
+
+    for (i = 0; i < v.points.length; i++) {
+      cell = view.state.cells[i];
+      pt = v.points[i];
+      if (cell === EMPTY) continue;
+      if (cell === PEG) { drawPeg(c, t, v, pt.x, pt.y); continue; }
+
+      var moving = false;
+      if (anim && anim.type === 'move' && anim.to === i) {
+        var k = Math.min(1, (now - anim.t0) / anim.dur);
+        if (k < 1) {
+          var e = 1 - Math.pow(1 - k, 3);
+          var from = v.points[anim.from];
+          var x = from.x + (pt.x - from.x) * e;
+          var y = from.y + (pt.y - from.y) * e;
+          drawPiece(c, t, v, x, y, cell, { scale: 1 + 0.06 * Math.sin(Math.PI * k) });
+          moving = true;
+        }
+      }
+      if (moving) continue;
+
+      var popping = false;
+      if (anim && anim.type === 'place' && anim.at === i) {
+        var kk = Math.min(1, (now - anim.t0) / 190);
+        if (kk < 1) {
+          var sc = 0.55 + 0.45 * (1 - Math.pow(1 - kk, 3)) + 0.07 * Math.sin(Math.PI * kk);
+          drawPiece(c, t, v, pt.x, pt.y, cell, { scale: sc });
+          popping = true;
+        }
+      }
+      if (popping) continue;
+      drawPiece(c, t, v, pt.x, pt.y, cell);
+    }
+
+    /* a captured piece shrinking away */
+    if (anim && anim.type === 'capture') {
+      var kk2 = Math.min(1, (now - anim.t0) / 380);
+      if (kk2 < 1) {
+        var p2 = v.points[anim.at];
+        drawPiece(c, t, v, p2.x, p2.y, anim.color || WHITE, { scale: 1 - 0.55 * kk2, alpha: 1 - kk2 });
+      }
+    }
+  }
+
+  function pulse(now, period) {
+    var t = (now % (period || 1600)) / (period || 1600);
+    return 0.55 + 0.45 * Math.sin(t * Math.PI * 2);
+  }
+
+  function drawMarkers(c, t, v, view) {
+    var now = view.now || 0, i;
+
+    /* the point just left, a faint ghost */
+    if (view.state.last && view.state.last.from !== undefined && view.state.last.from !== null) {
+      var lp = v.points[view.state.last.from];
+      var pp = P(lp.x, lp.y);
+      c.save();
+      c.globalAlpha = 0.28;
+      c.strokeStyle = t.inkSoft;
+      c.setLineDash([S(3), S(5)]);
+      c.lineWidth = S(1.6);
+      c.beginPath();
+      c.arc(pp.x, pp.y, S(pieceRadius(v)) * 0.8, 0, Math.PI * 2);
+      c.stroke();
+      c.restore();
+    }
+
+    /* the point just reached */
+    if (view.state.last) {
+      var idx = view.state.last.type === 'place' ? view.state.last.at
+        : (view.state.last.type === 'move' ? view.state.last.to : null);
+      if (idx !== undefined && idx !== null) {
+        var rp = P(v.points[idx].x, v.points[idx].y);
+        c.save();
+        c.globalAlpha = 0.55;
+        c.strokeStyle = t.gold;
+        c.lineWidth = S(2.2);
+        c.setLineDash([S(6), S(5)]);
+        c.beginPath();
+        c.arc(rp.x, rp.y, S(pieceRadius(v)) * 1.14, 0, Math.PI * 2);
+        c.stroke();
+        c.restore();
+      }
+    }
+
+    /* selected piece and its roads */
+    if (view.selected !== null && view.selected !== undefined) {
+      var sp = P(v.points[view.selected].x, v.points[view.selected].y);
+      c.save();
+      var glow = pulse(now, 1400);
+      c.globalAlpha = 0.35 + 0.35 * glow;
+      c.strokeStyle = t.gold;
+      c.lineWidth = S(4);
+      c.beginPath();
+      c.arc(sp.x, sp.y, S(pieceRadius(v)) * (1.22 + 0.05 * glow), 0, Math.PI * 2);
+      c.stroke();
+      c.restore();
+    }
+    for (i = 0; i < view.targets.length; i++) {
+      var tp = P(v.points[view.targets[i]].x, v.points[view.targets[i]].y);
+      var rr = S(view.state.phase === 'place' ? 13 : 15);
+      c.save();
+      c.globalAlpha = 0.75 + 0.2 * pulse(now, 1100);
+      c.fillStyle = t.accent2;
+      c.beginPath();
+      c.arc(tp.x, tp.y, rr, 0, Math.PI * 2);
+      c.fill();
+      c.globalAlpha = 0.4;
+      c.strokeStyle = t.accent2;
+      c.lineWidth = S(2);
+      c.beginPath();
+      c.arc(tp.x, tp.y, rr * 1.9, 0, Math.PI * 2);
+      c.stroke();
+      c.restore();
+    }
+
+    /* pieces that can be taken */
+    for (i = 0; i < view.capturable.length; i++) {
+      var cp = P(v.points[view.capturable[i]].x, v.points[view.capturable[i]].y);
+      c.save();
+      c.globalAlpha = 0.5 + 0.4 * pulse(now, 900);
+      c.strokeStyle = t.accent;
+      c.lineWidth = S(3.4);
+      c.beginPath();
+      c.arc(cp.x, cp.y, S(pieceRadius(v)) * 1.22, 0, Math.PI * 2);
+      c.stroke();
+      c.restore();
+    }
+
+    /* the hint */
+    if (view.hint) {
+      var hx = view.hint.to !== undefined ? view.hint.to : view.hint.at;
+      var hp = P(v.points[hx].x, v.points[hx].y);
+      c.save();
+      c.globalAlpha = 0.4 + 0.45 * pulse(now, 800);
+      c.strokeStyle = t.gold;
+      c.lineWidth = S(4);
+      c.beginPath();
+      c.arc(hp.x, hp.y, S(pieceRadius(v)) * 1.4, 0, Math.PI * 2);
+      c.stroke();
+      c.restore();
+      if (view.hint.from !== undefined && view.hint.from !== null) {
+        var hf = P(v.points[view.hint.from].x, v.points[view.hint.from].y);
+        c.save();
+        c.globalAlpha = 0.35 + 0.35 * pulse(now, 800);
+        c.strokeStyle = t.gold;
+        c.lineWidth = S(3);
+        c.setLineDash([S(6), S(6)]);
+        c.beginPath();
+        c.moveTo(hf.x, hf.y);
+        c.lineTo(hp.x, hp.y);
+        c.stroke();
+        c.restore();
+      }
+    }
+
+    /* line flash when a kkon is made */
+    if (view.state.flash && view.state.flash.lines) {
+      var age = now - (view.anim && view.anim.type === 'place' ? view.anim.t0 : now);
+      if (age < 900) {
+        c.save();
+        c.globalAlpha = Math.max(0, 0.55 * (1 - age / 900));
+        c.strokeStyle = t.accent;
+        c.lineWidth = S(7);
+        c.lineCap = 'round';
+        view.state.flash.lines.forEach(function (li) {
+          var line = v.lines[li];
+          if (!line) return;
+          var a = P(v.points[line[0]].x, v.points[line[0]].y);
+          var b = P(v.points[line[2]].x, v.points[line[2]].y);
+          c.beginPath();
+          c.moveTo(a.x, a.y);
+          c.lineTo(b.x, b.y);
+          c.stroke();
+        });
+        c.restore();
+      }
+    }
+  }
+
+
+
+  /* ---------------------------------------------------------- hit testing */
+  function pick(clientX, clientY) {
+    if (!canvas) return null;
+    var rect = canvas.getBoundingClientRect();
+    var x = clientX - rect.left, y = clientY - rect.top;
+    var v = currentVariant;
+    if (!v) return null;
+    var best = -1, bestD = Infinity;
+    var limit = Math.max(S(46), S(pieceRadius(v)) * 1.25);
+    for (var i = 0; i < v.points.length; i++) {
+      var p = P(v.points[i].x, v.points[i].y);
+      var d = Math.hypot(p.x - x, p.y - y);
+      if (d < bestD) { bestD = d; best = i; }
+    }
+    return bestD <= limit ? best : null;
+  }
+
+  var currentVariant = null;
+
+  GONU.Render = {
+    init: init,
+    resize: resize,
+    draw: function (view) {
+      currentVariant = view.variant;
+      drawScene(view);
+    },
+    pick: pick,
+    pointAt: function (i) {
+      if (!currentVariant) return null;
+      var p = P(currentVariant.points[i].x, currentVariant.points[i].y);
+      return p;
+    },
+    size: function () { return { width: width, height: height, scale: scale }; }
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* ---- assets/js/ui.js ---- */
+/* ==========================================================================
+   Hanok Courtyard Gonu — the screen
+   Wires the canvas, the side panel and the sheets (title, rules, settings,
+   result). The state only moves through commit(), so undo, sound, animation
+   and the opponent all see the same story.
+   ========================================================================== */
+(function (root) {
+  'use strict';
+
+  var GONU = root.GONU = root.GONU || {};
+  var E = GONU.Engine, R = GONU.Render, A = GONU.Audio, I = GONU.i18n, C = GONU.config;
+  var EMPTY = 0, WHITE = 1, BLACK = 2, PEG = 3;
+
+  var el = {};
+  var settings = { sound: true, theme: 'hanji', mode: 'ai', level: 'normal', variantId: 'umul' };
+  var stats = { played: 0, won: 0, byVariant: {} };
+  var game = {
+    state: null, history: [], selected: null, targets: [], capturable: [],
+    anim: null, hint: null, busy: false, over: false, seen: {}, started: false
+  };
+  var lastDraw = 0, flashTimer = null;
+
+  function V() { return C.THEMES[settings.theme]; }
+  function variant() { return C.VARIANTS[game.state ? game.state.variantId : settings.variantId]; }
+  function opp(p) { return p === WHITE ? BLACK : WHITE; }
+
+  /* ------------------------------------------------------------- storage */
+  function load() {
+    var raw = null;
+    try { raw = JSON.parse(root.localStorage.getItem(C.STORAGE_KEY) || 'null'); } catch (e) { raw = null; }
+    if (!raw) return;
+    if (raw.settings) {
+      if (typeof raw.settings.sound === 'boolean') settings.sound = raw.settings.sound;
+      if (C.THEMES[raw.settings.theme]) settings.theme = raw.settings.theme;
+      if (raw.settings.mode === 'ai' || raw.settings.mode === 'local') settings.mode = raw.settings.mode;
+      if (raw.settings.level) settings.level = raw.settings.level;
+      if (C.VARIANTS[raw.settings.variantId]) settings.variantId = raw.settings.variantId;
+    }
+    if (raw.stats) {
+      stats.played = raw.stats.played || 0;
+      stats.won = raw.stats.won || 0;
+      stats.byVariant = raw.stats.byVariant || {};
+    }
+  }
+
+  function save() {
+    try {
+      root.localStorage.setItem(C.STORAGE_KEY, JSON.stringify({
+        settings: settings, stats: stats,
+        lang: I.lang, last: game.state ? { variantId: game.state.variantId } : null
+      }));
+    } catch (e) { /* private mode: the game simply forgets */ }
+  }
+
+  /* ----------------------------------------------------------------- dom */
+  function cacheDom() {
+    el.app = document.getElementById('app');
+    el.canvas = document.getElementById('board');
+    el.variantTag = document.getElementById('variantTag');
+    el.flash = document.getElementById('boardFlash');
+    el.turnDot = document.getElementById('turnDot');
+    el.turnTitle = document.getElementById('turnTitle');
+    el.turnSub = document.getElementById('turnSub');
+    el.row1 = document.getElementById('row1');
+    el.row2 = document.getElementById('row2');
+    el.name1 = document.getElementById('name1');
+    el.name2 = document.getElementById('name2');
+    el.score1 = document.getElementById('score1');
+    el.score2 = document.getElementById('score2');
+    el.placeNote = document.getElementById('placeNote');
+    el.note = document.getElementById('sideNote');
+    el.undo = document.getElementById('undoButton');
+    el.hint = document.getElementById('hintButton');
+    el.newGame = document.getElementById('newButton');
+    el.metaMoves = document.getElementById('metaMoves');
+    el.metaLast = document.getElementById('metaLast');
+    el.universe = document.getElementById('universeLinks');
+    el.overlay = document.getElementById('overlay');
+    el.sheet = document.getElementById('sheet');
+    el.langButton = document.getElementById('langButton');
+    el.soundGlyph = document.getElementById('soundGlyph');
+  }
+
+  /* ------------------------------------------------------------ language */
+  function applyLanguage() {
+    document.documentElement.lang = I.lang;
+    var nodes = document.querySelectorAll('[data-i18n]');
+    for (var i = 0; i < nodes.length; i++) {
+      nodes[i].textContent = I.t(nodes[i].getAttribute('data-i18n'));
+    }
+    var titles = document.querySelectorAll('[data-i18n-title]');
+    for (var j = 0; j < titles.length; j++) {
+      titles[j].setAttribute('title', I.t(titles[j].getAttribute('data-i18n-title')));
+    }
+    if (el.langButton) el.langButton.textContent = I.t('ui.lang');
+    document.title = I.t('app.title') + ' — ' + (I.lang === 'ko' ? 'Hanok Courtyard Gonu' : '한옥 마당 고누놀이');
+    buildUniverse();
+    updateHUD();
+  }
+
+  function setLanguage(lang) {
+    I.set(lang);
+    applyLanguage();
+    save();
+  }
+
+  function toggleLanguage() {
+    I.toggle();
+    applyLanguage();
+    save();
+    if (!el.overlay.hidden) reRenderSheet();
+  }
+
+  /* ------------------------------------------------------------- universe */
+  function buildUniverse() {
+    if (!el.universe) return;
+    var html = '';
+    for (var i = 0; i < C.UNIVERSE.length; i++) {
+      var u = C.UNIVERSE[i];
+      if (u.key === 'gonu') continue;
+      html += '<a href="' + u.url + '" target="_blank" rel="noopener noreferrer">' +
+        escapeHtml(I.pick(u.label)) + '</a>';
+    }
+    el.universe.innerHTML = html;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+
+  /* ---------------------------------------------------------------- theme */
+  function applyTheme(themeId) {
+    settings.theme = C.THEMES[themeId] ? themeId : 'hanji';
+    document.documentElement.setAttribute('data-theme', settings.theme);
+    document.body.setAttribute('data-theme', settings.theme);
+  }
+
+  /* ----------------------------------------------------------- new game */
+  function newGame(opts) {
+    opts = opts || {};
+    if (opts.variantId) settings.variantId = opts.variantId;
+    if (opts.mode) settings.mode = opts.mode;
+    if (opts.level) settings.level = opts.level;
+
+    game.state = E.createGame(settings.variantId);
+    game.history = [];
+    game.selected = null;
+    game.targets = [];
+    game.capturable = [];
+    game.anim = null;
+    game.hint = null;
+    game.busy = false;
+    game.over = false;
+    game.seen = {};
+    game.started = true;
+
+    el.variantTag.textContent = I.pick(C.VARIANTS[settings.variantId].name);
+    closeSheet();
+    A.unlock();
+    A.start();
+    save();
+    updateHUD();
+    if (settings.mode === 'ai' && game.state.turn === BLACK) scheduleAI();
+  }
+
+  /* --------------------------------------------------------- turn helpers */
+  function humanTurn() {
+    if (!game.state || game.over) return false;
+    if (game.state.pending) return settings.mode === 'local' || game.state.pending.player === WHITE;
+    if (settings.mode === 'local') return true;
+    return game.state.turn === WHITE;
+  }
+
+  function scheduleAI() {
+    if (game.over || game.busy) return;
+    if (settings.mode !== 'ai') return;
+    var st = game.state;
+    var aiToMove = st.pending ? st.pending.player === BLACK : st.turn === BLACK;
+    if (!aiToMove) return;
+
+    game.busy = true;
+    game.hint = null;
+    updateHUD();
+    var wait = 320 + Math.random() * 240;
+    setTimeout(function () {
+      if (game.over) { game.busy = false; updateHUD(); return; }
+      var move = null;
+      try {
+        move = GONU.AI.bestMove(game.state, settings.level);
+      } catch (e) {
+        move = null;
+      }
+      game.busy = false;
+      if (!move) { updateHUD(); return; }
+      commit(move);
+    }, wait);
+  }
+
+  /* --------------------------------------------------------------- commit */
+  function commit(move) {
+    if (!game.state || game.over) return;
+    var before = game.state;
+    var next;
+    try {
+      next = E.apply(before, move);
+    } catch (err) {
+      /* an illegal request changes nothing */
+      return;
+    }
+    game.history.push(E.clone(before));
+    if (game.history.length > 240) game.history.shift();
+
+    var now = performance.now();
+    if (move.type === 'move') {
+      game.anim = { type: 'move', from: move.from, to: move.to, t0: now, dur: 190 };
+    } else if (move.type === 'place') {
+      game.anim = { type: 'place', at: move.at, t0: now, dur: 900 };
+    } else if (move.type === 'capture') {
+      game.anim = { type: 'capture', at: move.at, color: before.cells[move.at], t0: now, dur: 380 };
+    }
+
+    game.state = next;
+    game.selected = null;
+    game.targets = [];
+    game.hint = null;
+    game.capturable = [];
+
+    /* sound and the call of a kkon */
+    if (next.pending && !before.pending) {
+      A.kkon();
+      flash(I.t('msg.kkon'));
+      if (next.pending.count > 1) flash(I.t('msg.captureMany', { n: next.pending.count }));
+    } else if (move.type === 'capture') {
+      A.capture();
+      if (next.pending && next.pending.count > 1) flash(I.t('msg.captureMany', { n: next.pending.count }));
+    } else if (move.type === 'place') {
+      A.place();
+    } else {
+      A.step();
+    }
+
+    afterCommit();
+  }
+
+  function afterCommit() {
+    var st = game.state;
+    var v = C.VARIANTS[st.variantId];
+
+    /* the same position three times is a draw */
+    if (!st.winner && !st.pending) {
+      var key = E.stateKey(st);
+      game.seen[key] = (game.seen[key] || 0) + 1;
+      if (game.seen[key] >= 3) {
+        st.winner = -1;
+        st.reason = 'repetition';
+      }
+    }
+
+    if (st.winner) {
+      game.over = true;
+      game.capturable = [];
+      updateHUD();
+      endSound();
+      recordResult();
+      setTimeout(function () { showResult(); }, 560);
+      return;
+    }
+
+    if (st.pending) {
+      if (settings.mode === 'local' || st.pending.player === WHITE) {
+        var foe = opp(st.pending.player);
+        for (var i = 0; i < st.cells.length; i++) {
+          if (st.cells[i] === foe) game.capturable.push(i);
+        }
+      }
+      updateHUD();
+      if (settings.mode === 'ai' && st.pending.player === BLACK) scheduleAI();
+      return;
+    }
+
+    updateHUD();
+    if (settings.mode === 'ai' && st.turn === BLACK) {
+      scheduleAI();
+    }
+  }
+
+  function endSound() {
+    var st = game.state;
+    if (st.winner === -1) return A.draw();
+    if (settings.mode === 'local') return A.win();
+    if (st.winner === WHITE) return A.win();
+    return A.lose();
+  }
+
+  function recordResult() {
+    var st = game.state;
+    stats.played += 1;
+    var v = stats.byVariant[st.variantId] || { played: 0, won: 0 };
+    v.played += 1;
+    if (settings.mode === 'ai' && st.winner === WHITE) {
+      stats.won += 1;
+      v.won += 1;
+    }
+    stats.byVariant[st.variantId] = v;
+    save();
+  }
+
+  /* ---------------------------------------------------------------- flash */
+  function flash(text) {
+    if (!el.flash) return;
+    el.flash.textContent = text;
+    el.flash.classList.add('show');
+    clearTimeout(flashTimer);
+    flashTimer = setTimeout(function () { el.flash.classList.remove('show'); }, 1100);
+  }
+
+  /* ------------------------------------------------------------------ hud */
+  function updateHUD() {
+    if (!game.state) return;
+    var st = game.state, v = C.VARIANTS[st.variantId];
+    var local = settings.mode === 'local';
+    var ko = I.lang === 'ko';
+
+    el.variantTag.textContent = I.pick(v.name);
+
+    /* whose turn */
+    var title, sub = '', dotDark = false;
+    if (game.over) {
+      if (st.winner === -1) { title = I.t('result.draw'); }
+      else if (local) { title = I.t(st.winner === WHITE ? 'result.whiteWins' : 'result.blackWins'); }
+      else { title = I.t(st.winner === WHITE ? 'result.win' : 'result.lose'); }
+      sub = I.pick(v.name);
+    } else if (game.busy) {
+      title = I.t('turn.thinking');
+      sub = I.pick(v.name);
+      dotDark = true;
+    } else if (st.pending) {
+      title = I.t(local ? (st.pending.player === WHITE ? 'turn.p1' : 'turn.p2') : 'msg.capture');
+      sub = I.t('msg.kkon');
+      dotDark = st.pending.player === BLACK;
+    } else if (local) {
+      title = I.t(st.turn === WHITE ? 'turn.p1' : 'turn.p2');
+      sub = I.pick(v.name) + ' · ' + I.t(st.phase === 'place' ? 'turn.place' : 'turn.move');
+      dotDark = st.turn === BLACK;
+    } else {
+      title = I.t(st.turn === WHITE ? 'turn.me' : 'turn.other');
+      sub = I.pick(v.name) + (st.phase === 'place' ? ' · ' + I.t('turn.place') : '');
+      dotDark = st.turn === BLACK;
+    }
+    el.turnTitle.textContent = title;
+    el.turnSub.textContent = sub;
+    el.turnDot.classList.toggle('dark', dotDark);
+
+    /* the two sides */
+    el.name1.textContent = I.t(local ? 'board.p1' : 'board.you');
+    el.name2.textContent = I.t(local ? 'board.p2' : 'board.ai');
+    var c1 = E.countPieces(st, WHITE), c2 = E.countPieces(st, BLACK);
+    el.score1.textContent = String(c1);
+    el.score2.textContent = String(c2);
+    if (el.placeNote) {
+      if (st.phase === 'place') {
+        el.placeNote.hidden = false;
+        el.placeNote.textContent = I.t('panel.toPlace') + ' · ' +
+          I.t(local ? 'board.p1' : 'board.you') + ' ' + st.toPlace[WHITE] + '  /  ' +
+          I.t(local ? 'board.p2' : 'board.ai') + ' ' + st.toPlace[BLACK];
+      } else {
+        el.placeNote.hidden = true;
+      }
+    }
+    el.row1.classList.toggle('is-turn', !game.over && st.turn === WHITE);
+    el.row2.classList.toggle('is-turn', !game.over && st.turn === BLACK);
+
+    /* what to do now */
+    var note = '';
+    if (game.over) {
+      note = I.t('result.again') + ' · ' + I.t('result.change');
+    } else if (game.busy) {
+      note = I.t('msg.aiTurn');
+    } else if (st.pending) {
+      note = humanTurn() ? I.t('msg.capture') : I.t('msg.aiTurn');
+    } else if (local) {
+      note = st.phase === 'place' ? I.t('msg.place') : (st.turn === WHITE ? I.t('msg.selectPiece') : I.t('msg.selectPiece'));
+    } else if (st.turn === WHITE) {
+      note = st.phase === 'place' ? I.t('msg.place') : (game.selected === null ? I.t('msg.selectPiece') : I.t('msg.moveTo'));
+    } else {
+      note = I.t('msg.aiTurn');
+    }
+    el.note.textContent = note;
+
+    /* buttons */
+    el.undo.disabled = game.history.length === 0 || game.busy;
+    el.hint.disabled = !humanTurn() || game.busy;
+
+    el.metaMoves.textContent = I.t('panel.moveNo') + ' ' + st.moveCount;
+    el.metaLast.textContent = lastMoveText(st);
+
+    if (!el.overlay.hidden && currentScreen === 'settings') reRenderSheet();
+  }
+
+  function lastMoveText(st) {
+    var m = st.last;
+    if (!m) return I.t('panel.noMoves');
+    var who = settings.mode === 'local'
+      ? (m.player === WHITE ? I.t('board.p1') : I.t('board.p2'))
+      : (m.player === WHITE ? I.t('board.you') : I.t('board.ai'));
+    if (m.type === 'place') return who + ' · ' + I.t('log.place') + ' ' + (m.at + 1);
+    if (m.type === 'capture') return who + ' · ' + I.t('log.capture') + ' ' + (m.at + 1);
+    return who + ' · ' + (m.from + 1) + '→' + (m.to + 1);
+  }
+
+  /* ----------------------------------------------------------------- play */
+  function onBoardPointer(e) {
+    if (!game.state || game.over || game.busy) return;
+    if (!el.overlay.hidden) return;
+    if (!humanTurn()) return;
+    var i = R.pick(e.clientX, e.clientY);
+    if (i === null) { clearSelection(); return; }
+    var st = game.state;
+    var v = C.VARIANTS[st.variantId];
+
+    if (st.pending) {
+      if (st.cells[i] === opp(st.pending.player)) commit({ type: 'capture', at: i });
+      return;
+    }
+
+    if (v.mode === 'line' && st.phase === 'place') {
+      if (st.cells[i] === EMPTY) commit({ type: 'place', at: i });
+      return;
+    }
+
+    if (game.selected !== null && game.targets.indexOf(i) >= 0) {
+      commit({ type: 'move', from: game.selected, to: i });
+      return;
+    }
+    if (st.cells[i] === st.turn) {
+      game.selected = i;
+      game.targets = E.movesFrom(st, i);
+      game.hint = null;
+      if (!game.targets.length) flash(I.t('msg.trapped'));
+      A.ui();
+      updateHUD();
+      return;
+    }
+    clearSelection();
+  }
+
+  function clearSelection() {
+    game.selected = null;
+    game.targets = [];
+    updateHUD();
+  }
+
+  function undo() {
+    if (!game.history.length || game.busy) return;
+    if (!el.overlay.hidden) return;
+    var target = null;
+    while (game.history.length) {
+      var prev = game.history.pop();
+      if (settings.mode === 'local') { target = prev; break; }
+      if (prev.turn === WHITE && !prev.pending) { target = prev; break; }
+    }
+    if (!target) return;
+    game.state = target;
+    game.over = false;
+    game.selected = null;
+    game.targets = [];
+    game.capturable = [];
+    game.hint = null;
+    game.anim = null;
+    game.seen = {};
+    A.ui();
+    updateHUD();
+  }
+
+  function useHint() {
+    if (!game.state || game.over || game.busy || !humanTurn()) return;
+    var m = null;
+    try { m = GONU.AI.hint(game.state, 'normal'); } catch (e) { m = null; }
+    if (!m) { flash(I.t('hint.none')); return; }
+    game.hint = { from: m.from, to: m.to, at: m.at };
+    if ((m.type === 'move') && game.selected !== null) {
+      game.selected = null;
+      game.targets = [];
+    }
+    A.ui();
+    flash(I.t('hint.show'));
+    updateHUD();
+  }
+
+  function quitToTitle() {
+    game.over = true;
+    showTitle();
+  }
+
+  /* -------------------------------------------------------------- render */
+  function loop(ts) {
+    requestAnimationFrame(loop);
+    if (ts - lastDraw < 32) return;
+    lastDraw = ts;
+    if (!game.state) return;
+    var now = performance.now();
+    if (game.anim) {
+      var keep = game.anim.type === 'place' ? 950 : (game.anim.type === 'capture' ? 420 : 240);
+      if (now - game.anim.t0 > keep) game.anim = null;
+    }
+    R.draw({
+      state: game.state,
+      variant: C.VARIANTS[game.state.variantId],
+      theme: C.THEMES[settings.theme],
+      selected: game.selected,
+      targets: game.targets,
+      capturable: game.capturable,
+      hint: game.hint,
+      anim: game.anim,
+      now: now
+    });
+  }
+
+  function resize() {
+    R.resize();
+  }
+
+  /* -------------------------------------------------------------- sheets */
+  var currentScreen = 'title';
+
+  function openSheet(html, screen) {
+    currentScreen = screen || 'sheet';
+    el.sheet.innerHTML = html;
+    el.overlay.hidden = false;
+    var focus = el.sheet.querySelector('button');
+    if (focus) try { focus.focus(); } catch (e) {}
+  }
+
+  function closeSheet() {
+    el.overlay.hidden = true;
+    currentScreen = 'none';
+  }
+
+  function reRenderSheet() {
+    if (currentScreen === 'title') showTitle();
+    else if (currentScreen === 'rules') showRules(settings.variantId);
+    else if (currentScreen === 'settings') showSettings();
+    else if (currentScreen === 'result') showResult();
+  }
+
+  function variantCards() {
+    var html = '<div class="cards">';
+    for (var i = 0; i < C.ORDER.length; i++) {
+      var key = C.ORDER[i], v = C.VARIANTS[key];
+      html += '<button type="button" class="variant-card' + (settings.variantId === key ? ' is-on' : '') + '" data-variant="' + key + '">' +
+        '<span class="vc-name">' + escapeHtml(I.pick(v.name)) + '</span>' +
+        '<span class="vc-sub">' + escapeHtml(I.pick(v.sub)) + '</span>' +
+        '<span class="vc-desc">' + escapeHtml(I.t('sel.' + key)) + '</span>' +
+        '</button>';
+    }
+    html += '</div>';
+    return html;
+  }
+
+  function showTitle() {
+    var html = '';
+    if (game.started) html += '<button type="button" class="close-button" data-close aria-label="' + I.t('ui.close') + '">×</button>';
+    html += '<span class="kicker">' + escapeHtml(I.lang === 'ko' ? '한옥 마당' : 'Hanok courtyard') + '</span>';
+    html += '<h1>' + escapeHtml(I.t('app.title')) + '</h1>';
+    html += '<p class="tagline">' + escapeHtml(I.t('title.tagline')) + '</p>';
+    html += '<h2>' + escapeHtml(I.t('title.variant')) + '</h2>' + variantCards();
+    html += '<h2>' + escapeHtml(I.t('title.mode')) + '</h2><div class="segmented">';
+    html += '<button type="button" class="seg' + (settings.mode === 'ai' ? ' is-on' : '') + '" data-mode="ai">' + escapeHtml(I.t('title.mode.ai')) + '</button>';
+    html += '<button type="button" class="seg' + (settings.mode === 'local' ? ' is-on' : '') + '" data-mode="local">' + escapeHtml(I.t('title.mode.local')) + '</button>';
+    html += '</div>';
+    if (settings.mode === 'ai') {
+      html += '<h2>' + escapeHtml(I.t('title.level')) + '</h2><div class="segmented">';
+      ['easy', 'normal', 'hard'].forEach(function (lv) {
+        html += '<button type="button" class="seg' + (settings.level === lv ? ' is-on' : '') + '" data-level="' + lv + '">' +
+          escapeHtml(I.t('level.' + lv)) + '<small>' + escapeHtml(I.t('level.' + lv + '.desc')) + '</small></button>';
+      });
+      html += '</div>';
+    }
+    html += '<div class="sheet-actions">';
+    html += '<button type="button" class="big-button" data-start>' + escapeHtml(I.t('title.play')) + '</button>';
+    html += '<button type="button" class="plain-button" data-rules>' + escapeHtml(I.t('title.rules')) + '</button>';
+    html += '</div>';
+    html += '<p class="hint-text" style="margin-top:12px">' + escapeHtml(I.t('footer.made')) + '</p>';
+    openSheet(html, 'title');
+  }
+
+  function showRules(variantId) {
+    var key = C.VARIANTS[variantId] ? variantId : settings.variantId;
+    var v = C.VARIANTS[key];
+    var html = '<button type="button" class="close-button" data-close aria-label="' + I.t('ui.close') + '">×</button>';
+    html += '<span class="kicker">' + escapeHtml(I.t('ui.rules')) + '</span>';
+    html += '<h1>' + escapeHtml(I.pick(v.name)) + '</h1>';
+    html += '<p class="tagline">' + escapeHtml(I.pick(v.sub)) + '</p>';
+    html += '<div class="segmented">';
+    for (var i = 0; i < C.ORDER.length; i++) {
+      var k = C.ORDER[i];
+      html += '<button type="button" class="seg' + (k === key ? ' is-on' : '') + '" data-rules-variant="' + k + '">' +
+        escapeHtml(I.pick(C.VARIANTS[k].name)) + '</button>';
+    }
+    html += '</div>';
+    var body = I.list('rules.' + key + '.body');
+    html += '<ul class="rules-list">';
+    for (var j = 0; j < body.length; j++) html += '<li>' + escapeHtml(body[j]) + '</li>';
+    html += '</ul>';
+    html += '<dl class="rules-facts">';
+    html += '<div><dt>' + escapeHtml(I.t('rules.pieces')) + '</dt><dd>' + escapeHtml(I.t('rules.pieceCount', { n: v.pieces })) + '</dd></div>';
+    html += '<div><dt>' + escapeHtml(I.t('rules.first')) + '</dt><dd>' + escapeHtml(I.t('rules.firstPerson')) + '</dd></div>';
+    html += '</dl>';
+    html += '<h2>' + escapeHtml(I.t('rules.controls')) + '</h2>';
+    html += '<p>' + escapeHtml(I.t('rules.controlsBody')) + '</p>';
+    html += '<div class="sheet-actions"><button type="button" class="plain-button" data-close>' + escapeHtml(I.t('ui.close')) + '</button></div>';
+    openSheet(html, 'rules');
+  }
+
+  function showSettings() {
+    var html = '<button type="button" class="close-button" data-close aria-label="' + I.t('ui.close') + '">×</button>';
+    html += '<span class="kicker">' + escapeHtml(I.t('settings.title')) + '</span>';
+    html += '<h1>' + escapeHtml(I.t('settings.title')) + '</h1>';
+    html += '<div class="setting-row"><span>' + escapeHtml(I.t('settings.sound')) + '</span><span class="segmented" style="margin:0">' +
+      '<button type="button" class="seg' + (settings.sound ? ' is-on' : '') + '" data-sound="on">' + escapeHtml(I.t('settings.soundOn')) + '</button>' +
+      '<button type="button" class="seg' + (!settings.sound ? ' is-on' : '') + '" data-sound="off">' + escapeHtml(I.t('settings.soundOff')) + '</button></span></div>';
+    html += '<div class="setting-row"><span>' + escapeHtml(I.t('settings.theme')) + '</span><span class="theme-swatches">';
+    ['hanji', 'indigo', 'dancheong'].forEach(function (t) {
+      html += '<button type="button" class="swatch ' + t + (settings.theme === t ? ' is-on' : '') + '" data-theme="' + t + '" title="' + escapeHtml(I.pick(C.THEMES[t].name)) + '"></button>';
+    });
+    html += '</span></div>';
+    html += '<div class="setting-row"><span>' + escapeHtml(I.t('settings.lang')) + '</span><span class="segmented" style="margin:0">' +
+      '<button type="button" class="seg' + (I.lang === 'ko' ? ' is-on' : '') + '" data-lang="ko">한국어</button>' +
+      '<button type="button" class="seg' + (I.lang === 'en' ? ' is-on' : '') + '" data-lang="en">English</button></span></div>';
+    html += '<div class="setting-row"><span>' + escapeHtml(I.t('settings.stats')) + '</span><span>' +
+      escapeHtml(stats.played + ' ' + I.t('settings.played') + ' · ' + stats.won + ' ' + I.t('settings.won')) + '</span></div>';
+    html += '<div class="sheet-actions">';
+    html += '<button type="button" class="plain-button" data-reset>' + escapeHtml(I.t('settings.reset')) + '</button>';
+    html += '<button type="button" class="plain-button" data-close>' + escapeHtml(I.t('ui.close')) + '</button>';
+    html += '</div>';
+    openSheet(html, 'settings');
+  }
+
+  function showResult() {
+    if (!game.state) return;
+    var st = game.state, v = C.VARIANTS[st.variantId];
+    var win = st.winner === WHITE;
+    var mark, title, sub;
+    if (st.winner === -1) {
+      mark = '和';
+      title = I.t('result.draw');
+      sub = I.t('result.drawSub');
+    } else if (settings.mode === 'local') {
+      mark = st.winner === WHITE ? '청' : '흑';
+      title = I.t(st.winner === WHITE ? 'result.whiteWins' : 'result.blackWins');
+      sub = I.t(v.mode === 'line' ? 'result.winSubLine' : 'result.winSub');
+    } else if (win) {
+      mark = '승';
+      title = I.t('result.win');
+      sub = I.t(v.mode === 'line' ? 'result.winSubLine' : 'result.winSub');
+    } else {
+      mark = '敗';
+      title = I.t('result.lose');
+      sub = I.t(v.mode === 'line' ? 'result.loseSubLine' : 'result.loseSub');
+    }
+    var html = '<span class="kicker">' + escapeHtml(I.pick(v.name)) + '</span>';
+    html += '<div class="result-mark">' + escapeHtml(mark) + '</div>';
+    html += '<h1>' + escapeHtml(title) + '</h1>';
+    html += '<p class="result-sub">' + escapeHtml(sub) + '</p>';
+    html += '<p>' + escapeHtml(I.t('panel.moveNo') + ' ' + st.moveCount + ' · ' + I.t('panel.pieces') + ' ' +
+      E.countPieces(st, WHITE) + ' / ' + E.countPieces(st, BLACK)) + '</p>';
+    html += '<div class="sheet-actions">';
+    html += '<button type="button" class="big-button" data-again>' + escapeHtml(I.t('result.again')) + '</button>';
+    html += '<button type="button" class="plain-button" data-change>' + escapeHtml(I.t('result.change')) + '</button>';
+    html += '</div>';
+    openSheet(html, 'result');
+  }
+
+  function showQuitConfirm() {
+    var html = '<h1>' + escapeHtml(I.t('ui.confirm')) + '</h1>';
+    html += '<div class="sheet-actions">';
+    html += '<button type="button" class="plain-button" data-quit-yes>' + escapeHtml(I.t('ui.confirmYes')) + '</button>';
+    html += '<button type="button" class="big-button" data-close>' + escapeHtml(I.t('ui.confirmNo')) + '</button>';
+    html += '</div>';
+    openSheet(html, 'confirm');
+  }
+
+  /* -------------------------------------------------------- sheet events */
+  function onSheetClick(e) {
+    if (!e.target || !e.target.closest) return;
+    var t = e.target.closest('button, [data-close]');
+    if (!t) return;
+    var d = t.dataset || {};
+
+    if (t.hasAttribute('data-close')) { closeSheet(); return; }
+    if (d.variant) { settings.variantId = d.variant; A.ui(); reRenderSheet(); return; }
+    if (d.mode) { settings.mode = d.mode; A.ui(); reRenderSheet(); return; }
+    if (d.level) { settings.level = d.level; A.ui(); reRenderSheet(); return; }
+    if (d.start !== undefined) { A.unlock(); newGame(); return; }
+    if (d.rules !== undefined) { showRules(settings.variantId); return; }
+    if (d.rulesVariant) { showRules(d.rulesVariant); return; }
+    if (d.theme) { applyTheme(d.theme); save(); A.ui(); reRenderSheet(); return; }
+    if (d.lang) { setLanguage(d.lang); reRenderSheet(); return; }
+    if (d.sound) { setSound(d.sound === 'on'); reRenderSheet(); return; }
+    if (d.reset !== undefined) {
+      stats = { played: 0, won: 0, byVariant: {} };
+      save();
+      flash(I.t('settings.resetDone'));
+      reRenderSheet();
+      return;
+    }
+    if (d.again !== undefined) { newGame(); return; }
+    if (d.change !== undefined) { showTitle(); return; }
+    if (d.quitYes !== undefined) { quitToTitle(); return; }
+  }
+
+  function setSound(on) {
+    settings.sound = !!on;
+    A.setMuted(!settings.sound);
+    el.soundGlyph.textContent = '♪';
+    var soundButton = document.querySelector('[data-act="sound"]');
+    if (soundButton) soundButton.classList.toggle('is-off', !settings.sound);
+    save();
+    if (settings.sound) A.ui();
+  }
+
+  /* --------------------------------------------------------------- events */
+  function bind() {
+    el.canvas.addEventListener('pointerdown', onBoardPointer);
+    el.sheet.addEventListener('click', onSheetClick);
+    el.overlay.addEventListener('click', function (e) {
+      if (e.target === el.overlay && currentScreen === 'title' && game.started) closeSheet();
+    });
+
+    document.addEventListener('click', function (e) {
+      if (!e.target || !e.target.closest) return;
+      var btn = e.target.closest('[data-act]');
+      if (!btn) return;
+      var act = btn.getAttribute('data-act');
+      if (act === 'rules') { A.ui(); showRules(settings.variantId); }
+      else if (act === 'settings') { A.ui(); showSettings(); }
+      else if (act === 'sound') { setSound(!settings.sound); }
+      else if (act === 'lang') { toggleLanguage(); }
+      else if (act === 'new') { A.ui(); if (game.over) newGame(); else showTitle(); }
+      else if (act === 'undo') { undo(); }
+      else if (act === 'hint') { useHint(); }
+      else if (act === 'quit') { showQuitConfirm(); }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        if (!el.overlay.hidden) { closeSheet(); return; }
+        if (game.started && !game.over) showQuitConfirm();
+        return;
+      }
+      if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+      var k = e.key.toLowerCase();
+      if (k === 'u') undo();
+      else if (k === 'h') useHint();
+      else if (k === 'l') toggleLanguage();
+      else if (k === 'n') { if (game.over) newGame(); else showTitle(); }
+    });
+
+    root.addEventListener('resize', resize);
+    root.addEventListener('orientationchange', function () { setTimeout(resize, 160); });
+    if (root.ResizeObserver) {
+      new root.ResizeObserver(function () { resize(); }).observe(document.querySelector('.board-area'));
+    }
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden && A.isMuted() === false) A.unlock();
+    });
+  }
+
+  /* ----------------------------------------------------------------- init */
+  function init() {
+    cacheDom();
+    I.init();
+    load();
+    applyTheme(settings.theme);
+    A.setMuted(!settings.sound);
+    setSound(settings.sound);
+    R.init(el.canvas);
+    resize();
+    bind();
+    applyLanguage();
+
+    /* the first screen: the title card, over an empty board of the chosen game */
+    game.state = E.createGame(settings.variantId);
+    game.started = false;
+    showTitle();
+    requestAnimationFrame(loop);
+    setTimeout(resize, 120);
+  }
+
+  GONU.UI = {
+    init: init,
+    newGame: newGame,
+    showTitle: showTitle,
+    showRules: showRules,
+    state: function () { return game.state; }
+  };
+})(window);
+
+</script>
+<script>
+/* ---- assets/js/main.js ---- */
+/* ==========================================================================
+   Hanok Courtyard Gonu — start
+   ========================================================================== */
+(function (root) {
+  'use strict';
+  function boot() {
+    if (!root.GONU || !root.GONU.UI) return;
+    try {
+      root.GONU.UI.init();
+    } catch (err) {
+      if (root.console && root.console.error) root.console.error('gonu failed to start', err);
+    }
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})(window);
+
+</script>
+</body>
+</html>
